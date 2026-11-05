@@ -43,11 +43,25 @@ files the index names are fetched from `details/<sha256>.md` and
 `previews/<sha256>.png` next to the index and checked against the SHA-256 and
 size it lists. The packages under `files/` are not needed to build the pages.
 
+`index-4.json` (and its `.sig`, verified the same way) is the Linux client's
+index: `index-3.json` with each effect's interface 4 package and each plugin
+version's Linux file, and without the plugins that have none. The build reads
+only which items it lists (`catalog.linux_support`) and fetches none of the
+files it names. A missing `index-4.json` (404) is not an error: the pages then
+say nothing about Linux; a bad signature, an expired index or a malformed one
+fails the build like `index-3.json`.
+
 The fixture is a real format-2 build of `maj113/MaiCord-plugins` (27 plugins, 6
 themes, 7 effects), signed with a throwaway key: `catalog-fixture.json` is the
 index byte for byte, and `catalog-fixture/` holds its `index-3.json.sig`, the
 throwaway `public-key.txt` (the build verifies the signature under it), and the
-`details/` and `previews/` files. Fixture builds mark every catalog page
+`details/` and `previews/` files. `catalog-fixture/index-4.json` and its `.sig`
+are made up from it to try the markers (the catalog did not publish Linux files
+when it was made): five plugins (message-logger, music-rich-presence,
+platform-indicators, reverse-image-search, user-voice-show) and two effects
+(ascii-rain, film-grain) are left Windows only, the others list their Linux
+file and interface 4 with stand-in digests. It passes `plugin_index.py verify
+--reader 4` of the MaiCord repository. Fixture builds mark every catalog page
 `noindex` and show a "Sample data" note. Delete the fixture and the note once
 the live catalog is published.
 
@@ -152,6 +166,12 @@ index `default`. At most 16 numeric or toggle knobs, 4 colours and 8 choices.
   mistyped catalog address, offers the search for it.
 - **Empty state.** A filter or search that matches nothing says what it
   searched for and offers to clear the filters.
+- **Where it runs.** From `index-4.json`: a plugin is "Windows & Linux" when the
+  Linux client's index lists it (its newest listed version is then the Linux
+  one, and the detail page says so when it is older than the Windows one), a
+  theme is, and an effect is when index-4 gives it interface 4 (the GLSL
+  package); otherwise "Windows only". The mark is a tag on the cards and "Runs
+  on" in the detail page's facts, and absent while `index-4.json` is.
 - **Keyboard.** The filter chips form one tab stop per row; the arrow keys,
   Home and End move along it. Every control has a focus ring, and the page has
   a skip link.
@@ -188,5 +208,7 @@ index `default`. At most 16 numeric or toggle knobs, 4 colours and 8 choices.
 - `check_site.py`: the link, image and sitemap check that ends every build.
 - `markup.py`: the escaped Markdown subset (also used for the release notes).
 - `p256.py`: signature verification. `test_catalog_keys.py`: offline self-check that
-  the current and the next catalog key are both accepted (the workflow runs it).
-- `catalog-fixture.json` and `catalog-fixture/`: the signed sample catalog and its files.
+  the current and the next catalog key are both accepted (the workflow runs it);
+  `test_catalog_linux.py`: the same for the Linux markers.
+- `catalog-fixture.json` and `catalog-fixture/`: the signed sample catalog, its
+  Linux index and its files.

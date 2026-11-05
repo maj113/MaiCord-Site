@@ -1,11 +1,13 @@
 # MaiCord website
 
 The website for [MaiCord](https://github.com/maj113/MaiCord), a lightweight,
-native Discord client for Windows: https://maicord.com/
+native Discord client for Windows and Linux: https://maicord.com/
 
 Static HTML and inline CSS, no web fonts, and one inline script per page for
 the theme picker and the backdrop (plus the filters, the copy button and the
-install hint on the catalog pages). Every page is readable without scripts.
+install hint on the catalog pages, and, in the head of the home page, one line
+that reads the platform for the download buttons). Every page is readable
+without scripts.
 The picker keeps the chosen theme in `localStorage` under `theme` and nothing
 else. The backdrop's stars and comets are MaiCord's own effect shader ported to
 WebGL 2; without scripts the page shows the default theme with static stars.
@@ -15,10 +17,27 @@ maths: run it to print the CSS and a contrast table.
 The pages:
 
 - `/`: `site/index.html`, a template. `build.py` fills its `{{placeholders}}`
-  with the latest release, its download, CI status and recent changelogs from
+  with the latest release, its downloads, CI status and recent changelogs from
   the GitHub API, and with the catalog section and navigation below. The size
   on disk is summed from the release zip's directory, read with HTTP range
   requests.
+
+  `downloads.py` makes the download buttons and the Install section from the
+  release's assets, which `release.yml` names (`MaiCord-<v>-windows-x64.zip`,
+  `MaiCord-<v>-x86_64.AppImage` and `-musl`, `maicord-<v>-linux-x86_64[-musl].tar.gz`,
+  `install.sh`): the page links each by name with its size from the API, and
+  leaves out what the release lacks. Until a release has Linux files the Linux
+  button leads to the releases page and the Install section says so. The apt,
+  dnf and pacman repositories (`maj113.github.io/MaiCord/repo/`) are probed
+  with one HEAD request each, so their commands appear once they are
+  published. All downloads are in the HTML; a line in the head sets
+  `data-os` on `<html>` from `navigator.userAgentData.platform` and the user
+  agent (nothing is sent anywhere) and the CSS shows one hero button, or both
+  with a note for other systems. Without scripts both stay. Names and sizes
+  come from the release, so the hourly run is all it takes after a release:
+  nothing in `release.yml` is needed. To see the page of a release with Linux
+  files before it exists: `build.py --releases FILE --repositories all`, where
+  FILE is the API's release list with the Linux assets added.
 - `/plugins`, `/themes`, `/effects` and a detail page per item, `/plugins/develop`
   and `/effects/develop` (the developer guides) and `404.html`: generated from
   MaiCord's signed catalog and the guides. `CATALOG.md` describes them.
@@ -40,7 +59,9 @@ it locally:
 A full build takes about 45 seconds, nearly all of it AVIF encoding. The build
 fails when a link, image, `srcset` candidate, `#fragment` or sitemap entry of
 the result leads nowhere (`check_site.py`, which also runs on its own:
-`python3 check_site.py _site`).
+`python3 check_site.py _site`). The offline tests (`test_catalog_keys.py`,
+`test_catalog_linux.py`, `test_downloads.py`) run in the workflow before every
+build.
 
 `site/screenshots/` holds renderer captures from MaiCord's opt-in showcase
 probe (`tests/integration/showcase_probe.cpp`) with invented data, as AVIF at
@@ -116,3 +137,33 @@ Until the release the catalog pages are built from the sample catalog
 The slug `develop` is reserved: `/plugins/develop` and `/effects/develop` are
 the guides, so the build fails on a catalog item with that slug. The catalog
 repository should refuse it too.
+
+## Release checklist (0.6.7, the first with Linux)
+
+The home page, the Install section and the catalog markers are built for both
+systems, and fall back until the Linux files exist. After MaiCord 0.6.7 is
+published (the hourly run, or Actions > Deploy > Run workflow, picks it up):
+
+1. Open `https://maicord.com/` on Linux (or with the user agent changed): the
+   hero shows "Download for Linux" with the AppImage's size, the Install
+   section lists the AppImage steps and the other ways, and each link
+   downloads. The build log of the run says `has no Linux AppImage` while the
+   release lacks one.
+2. The asset names are fixed in `downloads.names()`; a name that `release.yml`
+   or `packaging/` changes must change there too, or the page treats the file
+   as missing (the Linux button then leads to the releases page).
+3. The package repository ways (apt, dnf, pacman) appear when
+   `maj113.github.io/MaiCord/repo/` serves `maicord.sources`, `maicord.repo`,
+   `maicord.asc` and `arch/x86_64/maicord.db` (the release's `repository`
+   job). The pacman key fingerprint is `downloads.PACMAN_KEY`: change it with
+   the key.
+4. The "Windows & Linux" and "Windows only" markers on the catalog pages need
+   `index-4.json` and its signature on the catalog's Pages site; until it is
+   published the build says so and the pages show no marker. The Nix line
+   (`nix run 'github:maj113/MaiCord?dir=packaging/nix'`) is on the page once
+   the release has the AppImage; when nixpkgs has MaiCord, change it to
+   `nix run nixpkgs#maicord`.
+5. The figures (first frame, memory, idle CPU) and their footnote in
+   `site/index.html` are measurements of one machine; repeat them
+   (`tools\perf\run_perf.ps1 -ProductionStartup` on Windows, a Linux client
+   run with `tools/linux_memory_report.py`) when they change.

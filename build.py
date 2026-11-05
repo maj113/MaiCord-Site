@@ -3,8 +3,9 @@
 plugin, theme and effect pages (/plugins, /themes, /effects, their detail
 pages and the two developer guides) and the 404 page from the catalog, then
 fills the {{placeholders}} in index.html and sitemap.xml with that output and
-with live data from the MaiCord repository (latest release, its download and
-size on disk, CI status and recent changelogs) and the theme colours
+with live data from the MaiCord repository (latest release, its Windows and
+Linux downloads with their sizes and the Linux package repositories, see
+downloads.py, the size on disk, CI status and recent changelogs) and the theme colours
 (theme_tokens.py). It draws the link preview card (og.png), the
 apple-touch-icon and one card per catalog page, makes AVIF variants of the
 catalog's previews, and fails when a link, image or sitemap entry of the
@@ -25,6 +26,9 @@ signature under either is accepted, as in the client), and
 --catalog-url points elsewhere (a mirror, a test server).
 
 GITHUB_TOKEN, when set, raises the API rate limit; public data needs none.
+--releases FILE reads the releases from a JSON file instead of the API, and
+--repositories all|none assumes the package repositories instead of asking
+Pages: together they rehearse the page of a release with Linux files.
 """
 import argparse
 import datetime
@@ -42,6 +46,7 @@ import card
 import catalog
 import catalog_pages
 import check_site
+import downloads
 import theme_tokens
 from markup import inline
 
@@ -123,11 +128,6 @@ def short_date(stamp):
     return f"{day:%b} {day.day}, {day.year}"
 
 
-def size_text(size):
-    # Binary megabytes, labelled MB as Windows Explorer shows them.
-    return f"{size / 1048576:.1f} MB"
-
-
 def notes_html(body, url):
     """Renders the release notes' curated sections; counts the rest."""
     out, items, skipped, section = [], [], 0, None
@@ -163,15 +163,21 @@ def notes_html(body, url):
     return "".join(out)
 
 
-def build(out, catalog_data):
-    releases = [r for r in get("/releases?per_page=20") if not r["draft"]]
+def build(out, catalog_data, releases=None, repositories="probe"):
+    """`releases` is the API's release list (default: fetched); `repositories` is how the Linux package repositories
+    are found: "probe" asks the Pages site, "all" and "none" assume them (to rehearse a page)."""
+    releases = [r for r in (get("/releases?per_page=20") if releases is None else releases) if not r["draft"]]
     stable = [r for r in releases if not r["prerelease"]]
     if not stable:
         sys.exit("No published stable release.")
     latest = stable[0]
-    archive = next((a for a in latest["assets"] if re.fullmatch(r"MaiCord-.+-windows-x64\.zip", a["name"])), None)
+    assets = downloads.find(latest)
+    archive = assets["windows"]
     if not archive:
         sys.exit(f"{latest['tag_name']} has no Windows archive.")
+    if not assets["appimage"]:
+        print(f"{latest['tag_name']} has no Linux AppImage: the Linux button leads to the releases page")
+    found = (downloads.probe() if repositories == "probe" else {key: repositories == "all" for key in downloads.REPOSITORIES})
     runs = get("/actions/workflows/ci.yml/runs?branch=master&status=completed&per_page=1")["workflow_runs"]
     passing = bool(runs) and runs[0]["conclusion"] == "success"
 
@@ -192,9 +198,13 @@ def build(out, catalog_data):
         "release_date": shown,
         "release_date_iso": iso,
         "release_date_short": short_date(latest["published_at"]),
-        "download_url": html.escape(archive["browser_download_url"]),
-        "download_size": size_text(archive["size"]),
-        "disk_size": size_text(disk_size(archive)),
+        "windows_url": html.escape(archive["browser_download_url"]),
+        "windows_size": downloads.size_text(archive["size"]),
+        "disk_size": downloads.size_text(disk_size(archive)),
+        "downloads_stat": downloads.stat(assets),
+        "downloads_hero": downloads.hero(assets, f"https://github.com/{REPO}/releases"),
+        "downloads_install": downloads.install(assets, found, latest["tag_name"].lstrip("v"), latest["html_url"],
+                                               f"https://github.com/{REPO}/releases", REPO),
         "ci_state": "passing" if passing else "failing",
         "ci_class": "ok" if passing else "bad",
         # The workflow page, not the run: the page then changes only when the
@@ -208,7 +218,7 @@ def build(out, catalog_data):
         shutil.rmtree(out)
     shutil.copytree(os.path.join(ROOT, "site"), out)
     card.render(f"v{latest['tag_name'].lstrip('v')} · {values['release_date_short']} · "
-                f"{values['download_size']} download · No Electron", os.path.join(out, "og.png"))
+                "Windows and Linux · No Electron", os.path.join(out, "og.png"))
     card.touch_icon(os.path.join(out, "apple-touch-icon.png"))
     # The catalog pages come first: the home page and the sitemap take their navigation, shared CSS and
     # script, catalog section and page list from them.
@@ -236,9 +246,17 @@ if __name__ == "__main__":
     parser.add_argument("--catalog-url", default=catalog.LIVE_URL)
     parser.add_argument("--catalog-key", default=os.environ.get("MAICORD_CATALOG_KEY"))
     parser.add_argument("--catalog-next-key", default=os.environ.get("MAICORD_CATALOG_NEXT_KEY"))
+    parser.add_argument("--releases", help="a JSON file with the releases as the API lists them, instead of the API "
+                                          "(rehearse a release that has Linux files)")
+    parser.add_argument("--repositories", choices=("probe", "all", "none"), default="probe",
+                        help="whether the Linux package repositories exist: probe the Pages site (default) or assume")
     args = parser.parse_args()
     try:
         data = catalog.load(args.catalog == "live", args.catalog_url, args.catalog_key, next_key_hex=args.catalog_next_key)
     except catalog.CatalogError as error:
         sys.exit(f"Catalog: {error}")
-    build(args.out, data)
+    listed = None
+    if args.releases:
+        with open(args.releases, encoding="utf-8") as f:
+            listed = json.load(f)
+    build(args.out, data, listed, args.repositories)

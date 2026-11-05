@@ -11,7 +11,8 @@ The index is untrusted input. The structure is checked strictly (a wrong type,
 a missing member or a bad value fails the build, so the site never publishes a
 half-understood catalog) while unknown members are ignored with a warning, so
 a format that grows does not stop deployments. Every details and preview file
-is checked against the SHA-256 and size the index lists.
+is checked against the SHA-256 and size the index lists. The Linux client's
+index (index-4.json, verified the same way) only says where each item runs.
 """
 import hashlib
 import json
@@ -31,6 +32,10 @@ LIVE_URL = "https://maj113.github.io/MaiCord-plugins/"
 # one needs (index-full.json, for 0.6.3, and index.json, for 0.6.0 to 0.6.2,
 # leave out what those can't run), so the site reads this one.
 INDEX = "index-3.json"
+# The Linux client's index: index-3.json with each effect's interface 4 package and each plugin version's Linux
+# file, and without the plugins that have none. The pages read it only to say where an item runs (linux_support);
+# until the catalog publishes it, they say nothing about Linux.
+INDEX_LINUX = "index-4.json"
 # The index signature covers SHA-256(DOMAIN + document), as format 1 does with
 # its "v1" domain (catalog format 2, local://prog/catalog-format2.md).
 DOMAIN = b"MaiCord plugin index v2\n"
@@ -78,6 +83,10 @@ warnings = []
 
 
 class CatalogError(Exception):
+    pass
+
+
+class NotFound(CatalogError):
     pass
 
 
@@ -205,7 +214,7 @@ class Source:
         if not self.live:
             path = os.path.join(FIXTURE_DIR, *name.split("/")) if name != INDEX else FIXTURE_INDEX
             if not os.path.exists(path):
-                raise CatalogError(f"{name}: not found")
+                raise NotFound(f"{name}: not found")
             with open(path, "rb") as f:
                 data = f.read(limit + 1)
         else:
@@ -214,7 +223,9 @@ class Source:
                 with urllib.request.urlopen(request, timeout=30) as response:
                     data = response.read(limit + 1)
             except urllib.error.HTTPError as error:
-                raise CatalogError(f"{name}: " + ("not found" if error.code == 404 else f"HTTP {error.code}")) from error
+                if error.code == 404:
+                    raise NotFound(f"{name}: not found") from error
+                raise CatalogError(f"{name}: HTTP {error.code}") from error
         if len(data) > limit:
             raise CatalogError(f"{name}: larger than {limit} bytes")
         return data
@@ -365,28 +376,31 @@ def check(data, expected, where):
         raise CatalogError(f"{where}: the file does not match the size and SHA-256 the index lists")
 
 
-def parse(document, source, now):
-    """Checks the index document; returns {"items", "sequence", "issued",
-    "expires"} with each item's files loaded and verified."""
+def _open(document, source, now, where):
+    """The document's root node and its sequence, issue and expiry, after the format and validity checks."""
     try:
         raw = json.loads(document.decode("utf-8"), object_pairs_hook=_no_duplicates)
     except (UnicodeDecodeError, ValueError) as error:
-        raise CatalogError(f"index: not JSON ({error})") from error
-    root = Node(raw, "index")
+        raise CatalogError(f"{where}: not JSON ({error})") from error
+    root = Node(raw, where)
     if root.integer("format", 1, 1000) != 2:
-        raise CatalogError("index: format 2 expected")
+        raise CatalogError(f"{where}: format 2 expected")
     sequence = root.integer("sequence", 1, 2 ** 63)
     issued, expires = root.integer("issued", 1, 2 ** 40), root.integer("expires", 1, 2 ** 40)
     if not issued < expires <= issued + MAX_VALIDITY_SECONDS or issued > now + CLOCK_SKEW_SECONDS:
-        raise CatalogError("index: the validity window is wrong")
+        raise CatalogError(f"{where}: the validity window is wrong")
     if source.live and expires <= now:
-        raise CatalogError("index: expired")
-    # Revoked and blocked files are never shown; the client enforces the lists.
+        raise CatalogError(f"{where}: expired")
+    return root, sequence, issued, expires
+
+
+def _withdrawn(root, where):
+    """The SHA-256 digests the document revokes or blocks; their files are never shown (the client enforces the lists)."""
     withdrawn = set()
     for key in ("revoked", "blocklist"):
         seen_digests = set()
         for n, entry in enumerate(root.array(key, 64, required=False) or []):
-            member = Node(entry, f"index.{key}[{n}]")
+            member = Node(entry, f"{where}.{key}[{n}]")
             digest = member.text("sha256", 64, SHA256)
             if digest in seen_digests:
                 member.fail("sha256", "duplicate")
@@ -399,6 +413,14 @@ def parse(document, source, now):
             member.integer("since", 1, 2 ** 40)
             member.finish()
             withdrawn.add(digest)
+    return withdrawn
+
+
+def parse(document, source, now):
+    """Checks the index document; returns {"items", "sequence", "issued",
+    "expires"} with each item's files loaded and verified."""
+    root, sequence, issued, expires = _open(document, source, now, "index")
+    withdrawn = _withdrawn(root, "index")
     items, seen = [], set()
     for n, entry in enumerate(root.array("items", MAX_ITEMS)):
         item = _item(entry, f"items[{n}]", source)
@@ -413,15 +435,56 @@ def parse(document, source, now):
     return {"items": items, "sequence": sequence, "issued": issued, "expires": expires}
 
 
+def linux_support(document, source, now):
+    """What the Linux client's index (INDEX_LINUX) lists, as {(kind, slug): version}: the version the Linux client
+    installs. An item is there when the index lists it for Linux: a plugin whose newest version has a Linux file
+    (the index leaves a plugin without one out), a theme, and an effect with its interface 4 package (an effect
+    without one stays listed at its Windows interface, which the Linux client refuses). Only these members are
+    read, so the files the index names are not fetched."""
+    root, _, _, _ = _open(document, source, now, INDEX_LINUX)
+    withdrawn = _withdrawn(root, INDEX_LINUX)
+    found = {}
+    for n, entry in enumerate(root.array("items", MAX_ITEMS)):
+        node = Node(entry, f"{INDEX_LINUX}.items[{n}]")
+        kind, slug = node.one_of("kind", KINDS), node.text("slug", 40, SLUG)
+        if kind == "plugin":
+            versions = node.array("versions", 4, 1)
+            newest = Node(versions[0], f"{node.where}.versions[0]")
+            version, file = newest.text("version", 11, VERSION), _file(newest, "file", FILE_LIMITS[kind])
+        else:
+            version, file = node.text("version", 11, VERSION), _file(node, "file", FILE_LIMITS[kind])
+            if kind == "effect" and (node.integer("interface", 1, 0xFFFF, required=False) or 1) < 4:
+                continue
+        if (kind, slug) in found:
+            raise CatalogError(f"{node.where}: duplicate {kind} {slug}")
+        if file["sha256"] not in withdrawn:
+            found[kind, slug] = version
+    return found
+
+
+def _verified(source, name, keys, where):
+    """The document `name` after its signature verifies under one of `keys`."""
+    document = source.read(name, MAX_INDEX_BYTES)
+    signature = source.read(f"{name}.sig", 64)
+    digest = hashlib.sha256(DOMAIN + document).digest()
+    if not any(p256.verify(key, digest, signature) for key in keys):
+        raise CatalogError(f"{where}: the signature does not verify under " + (
+            "the catalog public key" if len(keys) == 1 else "the current or the next catalog public key"))
+    return document
+
+
 def load(live, url=LIVE_URL, key_hex=None, now=None, next_key_hex=None):
     """The catalog from the fixture, or from `url`. Both are verified: the
     live one under `key_hex`, the catalog public key, or `next_key_hex`, the
     key it is rotating to (each 130 hex digits; MaiCord compiles in both and
     accepts either, so a rotation never stops the deploy), the fixture under
-    the throwaway key stored beside it (catalog-fixture/public-key.txt)."""
+    the throwaway key stored beside it (catalog-fixture/public-key.txt).
+
+    Each item's "linux" is the version the Linux client installs, False when
+    the Linux client's index (INDEX_LINUX) leaves the item out, and None
+    everywhere when the catalog has not published that index yet."""
     now = int(time.time()) if now is None else now
     source = Source(live, url)
-    document = source.read(INDEX, MAX_INDEX_BYTES)
     if not live:
         with open(os.path.join(FIXTURE_DIR, "public-key.txt"), encoding="ascii") as f:
             keys = [("the fixture key", f.read().strip())]
@@ -437,11 +500,13 @@ def load(live, url=LIVE_URL, key_hex=None, now=None, next_key_hex=None):
             decoded.append(bytes.fromhex(text.strip()))
         except ValueError as error:
             raise CatalogError(f"{name} is not hex") from error
-    signature = source.read(f"{INDEX}.sig", 64)
-    digest = hashlib.sha256(DOMAIN + document).digest()
-    if not any(p256.verify(key, digest, signature) for key in decoded):
-        raise CatalogError("index: the signature does not verify under " + (
-            "the catalog public key" if len(decoded) == 1 else "the current or the next catalog public key"))
-    catalog = parse(document, source, now)
+    catalog = parse(_verified(source, INDEX, decoded, "index"), source, now)
     catalog["live"] = live
+    try:
+        support = linux_support(_verified(source, INDEX_LINUX, decoded, INDEX_LINUX), source, now)
+    except NotFound:
+        warnings.append(f"{INDEX_LINUX} is not published: the pages say nothing about Linux")
+        support = None
+    for item in catalog["items"]:
+        item["linux"] = None if support is None else support.get((item["kind"], item["slug"]), False)
     return catalog

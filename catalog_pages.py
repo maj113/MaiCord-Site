@@ -54,16 +54,16 @@ KINDS = {
 GUIDES = {
     "plugin": {
         "file": "plugin-sdk.md", "title": "Plugin developer guide",
-        "lead": "Write a native plugin for MaiCord in C++, test it live with Developer Mode, and publish it to the "
-                "official catalog.",
+        "lead": "Write a native plugin for MaiCord in C++ (a DLL on Windows, a shared object on Linux), test it live with "
+                "Developer Mode, and publish it to the official catalog.",
         "jump": (("quick-start", "Quick start"), ("a-plugin-in-c", "Writing a plugin"), ("permissions", "Permissions"),
                  ("developing", "Testing with Developer Mode"), ("publishing-to-the-catalog", "Submit to the catalog")),
         "links": {"samples/effects/README.md": "../../effects/develop/"},
     },
     "effect": {
         "file": "effects.md", "title": "Effect developer guide",
-        "lead": "Write an animated background for MaiCord as one HLSL function, preview it live, and publish it to the "
-                "official catalog.",
+        "lead": "Write an animated background for MaiCord as one HLSL function (the catalog adds the GLSL that Linux runs), "
+                "preview it live, and publish it to the official catalog.",
         "jump": (("quick-start", "Quick start"), ("how-an-effect-draws", "How an effect draws"), ("the-shader", "The shader"),
                  ("building", "Building"), ("publishing-to-the-catalog", "Submit to the catalog")),
         "links": {"include/maicord/sdk/README.md": "../../plugins/develop/"},
@@ -139,6 +139,14 @@ def access(item):
     if "network" in perms and len(perms) > 1:
         level = 2
     return level
+
+
+def platform(item):
+    """Where the item runs, from the Linux client's index: "Windows & Linux" or "Windows only"; None while the
+    catalog does not publish that index."""
+    if item["linux"] is None:
+        return None
+    return "Windows &amp; Linux" if item["linux"] else "Windows only"
 
 
 def authors_html(item, links=True):
@@ -358,6 +366,8 @@ def card(item, base="", heading="h2", animated=False, compact=False):
     else:
         tags.append(f'<li class="tag"><span class="dot {item["cost"]}"></span>{COSTS[item["cost"]]} cost</li>')
     tags += [f'<li class="tag">{esc(title_case(c))}</li>' for c in item["categories"]]
+    if platform(item):
+        tags.append(f'<li class="tag">{platform(item)}</li>')
     thumb = ""
     if item["shots"]:
         sizes = TILE_SIZES if compact else CARD_SIZES
@@ -519,6 +529,10 @@ def detail(site, item):
 
     facts = [("Version", esc(item["version"])), ("Released", date_text(item["released"])), ("License", license_html(item["license"])),
              ("Size", bytes_text(item["file"]["bytes"]))]
+    if platform(item):
+        facts.append(("Runs on", platform(item)))
+        if item["linux"] and item["linux"] != item["version"]:
+            facts.append(("On Linux", f'version {esc(item["linux"])}'))
     if kind == "plugin":
         facts.append(("Plugin API", f'level {version["api_level"]}'))
     elif kind == "theme":

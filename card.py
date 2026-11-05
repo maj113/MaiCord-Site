@@ -19,7 +19,7 @@ BACKGROUND = (26, 26, 30)
 TEXT = (242, 244, 247)
 MUTED = (181, 186, 193)
 ACCENT = (88, 101, 242)
-TAGLINE = "A lightweight, native Discord client for Windows"
+TAGLINE = "A lightweight, native Discord client for Windows and Linux"
 FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
 # The card uses five colours; everything else is antialiased edges. The
 # palette is the smallest that stays within this PSNR of the full-colour

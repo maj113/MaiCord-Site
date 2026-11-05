@@ -2,9 +2,11 @@ name: Deploy
 
 # Builds the site with live release and CI data from maj113/MaiCord
 # (build.py), draws the link preview cards (card.py) and publishes everything
-# to GitHub Pages. The hourly run picks up new releases and CI results, and
-# deploys only when the page changed. The custom domain (maicord.com) is set
-# in Settings > Pages, not by a CNAME file.
+# to GitHub Pages. The hourly run picks up new releases (their Windows and
+# Linux files, whose names and sizes build.py reads from the release; the Linux
+# package repositories on maj113.github.io/MaiCord/repo/ the same way) and CI
+# results, and deploys only when the page changed. The custom domain
+# (maicord.com) is set in Settings > Pages, not by a CNAME file.
 #
 # The plugin, theme and effect pages are built from the signed catalog that
 # maj113/MaiCord-plugins publishes ('live'); 'fixture' builds them from the
@@ -60,8 +62,11 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check -r requirements.txt
 
-      - name: Check the catalog key handling
-        run: '"$RUNNER_TEMP/venv/bin/python" test_catalog_keys.py'
+      - name: Check the catalog key handling, the Linux markers and the downloads
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" test_catalog_keys.py
+          "$RUNNER_TEMP/venv/bin/python" test_catalog_linux.py
+          "$RUNNER_TEMP/venv/bin/python" test_downloads.py
 
       - name: Build
         env:
