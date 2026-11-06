@@ -18,14 +18,16 @@ SCALE = 4  # drawn large, then downsampled for smooth edges
 BACKGROUND = (26, 26, 30)
 TEXT = (242, 244, 247)
 MUTED = (181, 186, 193)
-ACCENT = (88, 101, 242)
+ACCENT = (139, 92, 246)  # #8B5CF6, the brand colour; the tile fades to ACCENT_END at its lower edge
+ACCENT_END = (192, 38, 211)  # #C026D3
 TAGLINE = "A lightweight, native Discord client for Windows and Linux"
 FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
-# The card uses five colours; everything else is antialiased edges. The
-# palette is the smallest that stays within this PSNR of the full-colour
-# drawing, the usual threshold below which differences aren't visible.
-MINIMUM_PSNR = 40.0
-MAXIMUM_COLOURS = 64
+# The card uses a few dozen colours (the logo tile's gradient takes most of
+# them); everything else is antialiased edges. The palette is the smallest
+# that stays within this PSNR of the full-colour drawing; below it the gradient
+# shows bands and the white text takes the tile's tint.
+MINIMUM_PSNR = 48.0
+MAXIMUM_COLOURS = 256
 
 
 def font(weight, size):
@@ -44,11 +46,17 @@ def wrap(draw, text, face, width):
     return lines + [line]
 
 
-def logo(draw, x, y, size, radius=53):
+def logo(image, x, y, size, radius=53):
     """The app tile: a rounded square with the M stroke, from favicon.svg.
     The corner radius is in the favicon's 176-unit grid."""
     unit = size / 176
-    draw.rounded_rectangle((x, y, x + size, y + size), radius=radius * unit, fill=ACCENT)
+    fade = Image.new("RGB", (1, size))
+    fade.putdata([tuple(round(a + (b - a) * (row + .5) / size) for a, b in zip(ACCENT, ACCENT_END))
+                  for row in range(size)])
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size - 1, size - 1), radius=radius * unit, fill=255)
+    image.paste(fade.resize((size, size)), (x, y), mask)
+    draw = ImageDraw.Draw(image)
     points = [(x + px * unit, y + py * unit)
               for px, py in ((49.3, 125), (49.3, 54.6), (88, 96.8), (126.7, 54.6), (126.7, 125))]
     stroke = 25 * unit
@@ -83,7 +91,7 @@ def render(details, path):
     block = tile + 40 * s + line_height * len(lines) + 28 * s + 34 * s
     top = (HEIGHT * s - block) // 2
 
-    logo(draw, left, top, tile)
+    logo(image, left, top, tile)
     draw.text((left + tile + 28 * s, top + tile // 2), "MaiCord", font=name, fill=TEXT, anchor="lm")
     y = top + tile + 40 * s
     for line in lines:
@@ -94,8 +102,7 @@ def render(details, path):
 
     # Area averaging gives clean antialiasing; Lanczos rings, which costs bytes.
     card = image.resize((WIDTH, HEIGHT), Image.Resampling.BOX)
-    # About a dozen colours suffice; with oxipng the card is about 9 KB (44 KB
-    # as an RGB PNG).
+    # With oxipng the card is about 14 KB.
     card = palette(card)
     data = io.BytesIO()
     card.save(data, "PNG", optimize=True)
@@ -106,7 +113,7 @@ def render(details, path):
 def touch_icon(path, size=180):
     """apple-touch-icon.png: the logo full-bleed, since iOS rounds the corners itself."""
     image = Image.new("RGB", (size * SCALE, size * SCALE), ACCENT)
-    logo(ImageDraw.Draw(image), 0, 0, size * SCALE, radius=0)
+    logo(image, 0, 0, size * SCALE, radius=0)
     icon = palette(image.resize((size, size), Image.Resampling.BOX))
     data = io.BytesIO()
     icon.save(data, "PNG", optimize=True)
@@ -146,7 +153,7 @@ def render_item(path, kind, name, summary, details, preview=None):
     left, top = 72 * s, 56 * s
     right = (WIDTH - 72) * s
     column = (528 if preview else 640) * s  # the text column's width
-    logo(draw, left, top, 44 * s)
+    logo(image, left, top, 44 * s)
     draw.text((left + 60 * s, top + 22 * s), "MaiCord", font=font(700, 28), fill=TEXT, anchor="lm")
 
     pill = font(600, 20)
@@ -178,7 +185,7 @@ def render_item(path, kind, name, summary, details, preview=None):
         x, y = right - side, (HEIGHT * s - side) // 2 - 16 * s
         draw.rounded_rectangle((x, y, x + side, y + side), radius=56 * s, fill=(38, 38, 43), outline=(64, 64, 72), width=2 * s)
         draw.text((x + side // 2, y + side // 2 + 6 * s), name[:1].upper(), font=font(700, 150),
-                  fill=(150, 160, 255), anchor="mm")
+                  fill=(192, 164, 255), anchor="mm")
     card = image.resize((WIDTH, HEIGHT), Image.Resampling.BOX)
 
     if preview:

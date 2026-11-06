@@ -97,7 +97,9 @@ USES = {"noise": "noise texture", "glyphs": "glyph grid", "blue_noise": "blue-no
         "pointer": "pointer position (optional)", "texture0": "bundled texture", "texture1": "second bundled texture"}
 THEMES = (("dark", "Dark"), ("light", "Light"), ("amoled", "AMOLED"), ("aurora", "Aurora"), ("sunset", "Sunset"),
           ("ocean", "Ocean"), ("aurora-light", "Aurora light"))
-LOGO = ('<svg class="logo" viewBox="0 0 176 176" aria-hidden="true"><rect width="176" height="176" rx="53" fill="#5865f2"/>'
+LOGO = ('<svg class="logo" viewBox="0 0 176 176" aria-hidden="true"><defs><linearGradient id="mc-tile" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#c026d3"/></linearGradient></defs>'
+        '<rect width="176" height="176" rx="53" fill="url(#mc-tile)"/>'
         '<path d="M49.3 125V54.6L88 96.8l38.7-42.2V125" fill="none" stroke="#fff" stroke-width="25" '
         'stroke-linecap="round" stroke-linejoin="round"/></svg>')
 

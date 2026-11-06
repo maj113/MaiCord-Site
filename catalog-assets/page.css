@@ -24,6 +24,7 @@ h3 { font-size: 17px; margin: 22px 0 8px; }
 .button:hover { text-decoration: none; }
 .primary { background: var(--accent); color: var(--on-accent); }
 .primary:hover { background: var(--accent-hover); }
+.primary:active { background: var(--accent-active); }
 .secondary { background: var(--control); color: var(--text); border: 1px solid var(--control-line); }
 .secondary:hover { background: var(--control-hover); border-color: var(--control-line-hover); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 24px; }

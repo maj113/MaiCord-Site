@@ -12,7 +12,9 @@ The picker keeps the chosen theme in `localStorage` under `theme` and nothing
 else. The backdrop's stars and comets are MaiCord's own effect shader ported to
 WebGL 2; without scripts the page shows the default theme with static stars.
 The theme colours come from `theme_tokens.py`, a port of the client's theme
-maths: run it to print the CSS and a contrast table.
+maths: run it to print the CSS and a contrast table. The site's own brand
+(the flat themes' violet `#7C3AED` buttons, their hover and active shades and
+the link colours) is kept apart from the ported client palettes there.
 
 The pages:
 
@@ -48,7 +50,7 @@ The pages:
 
 `card.py` draws the link preview cards with the bundled Inter fonts (SIL Open
 Font License, `fonts/OFL.txt`): `og.png` with the latest release details
-(~9 KB), the `apple-touch-icon.png`, and one card per catalog page with its
+(~14 KB), the `apple-touch-icon.png`, and one card per catalog page with its
 name, kind, summary and preview. `images.py` makes AVIF variants of the
 catalog's PNG previews and loops. The finished site goes to `_site/`. Preview
 it locally:
@@ -60,8 +62,8 @@ A full build takes about 45 seconds, nearly all of it AVIF encoding. The build
 fails when a link, image, `srcset` candidate, `#fragment` or sitemap entry of
 the result leads nowhere (`check_site.py`, which also runs on its own:
 `python3 check_site.py _site`). The offline tests (`test_catalog_keys.py`,
-`test_catalog_linux.py`, `test_downloads.py`) run in the workflow before every
-build.
+`test_catalog_linux.py`, `test_downloads.py`, `test_theme_tokens.py`) run in
+the workflow before every build.
 
 `site/screenshots/` holds renderer captures from MaiCord's opt-in showcase
 probe (`tests/integration/showcase_probe.cpp`) with invented data, as AVIF at

@@ -62,11 +62,12 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check -r requirements.txt
 
-      - name: Check the catalog key handling, the Linux markers and the downloads
+      - name: Check the catalog key handling, the Linux markers, the downloads and the theme tokens
         run: |
           "$RUNNER_TEMP/venv/bin/python" test_catalog_keys.py
           "$RUNNER_TEMP/venv/bin/python" test_catalog_linux.py
           "$RUNNER_TEMP/venv/bin/python" test_downloads.py
+          "$RUNNER_TEMP/venv/bin/python" test_theme_tokens.py
 
       - name: Build
         env:

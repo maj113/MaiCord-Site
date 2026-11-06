@@ -32,12 +32,22 @@ PALETTES = {"aurora": (0x6935b8, 0x164d80, 0x16836f), "sunset": (0x7a284b, 0xa65
             "ocean": (0x15335f, 0x167d89, 0x363269)}
 INTENSITY = 40
 ON_ACCENT = (1, 1, 1)
-# Flat primary hover; the client has no flat counterpart for the site's button.
-FLAT_ACCENT_HOVER = (0x47 / 255, 0x52 / 255, 0xc4 / 255)
+# The site's own brand, apart from the client palettes above (their accent stays the client's, as the screenshots show
+# it): the flat themes' primary buttons fill with BRAND_FILL (#7C3AED, white text 5.7:1); hover and active shade it;
+# links start from BRAND_LINK (#8B5CF6, the brand accent) and are lightened or darkened until they read at 4.5:1 on
+# every backdrop of the theme. The gradient themes keep the client's gradient emphasis for their buttons.
+BRAND_FILL = (0x7C / 255, 0x3A / 255, 0xED / 255)
+BRAND_LINK = (0x8B / 255, 0x5C / 255, 0xF6 / 255)
+FLAT_HOVER, FLAT_ACTIVE = .90, .80  # fill brightness
+GRADIENT_HOVER, GRADIENT_ACTIVE = .94, .88  # the client's gradient primary hover shade, and one more step
 
 
 def unit(v):
     return min(v, 1) if v >= 0 else 0
+
+
+def shade(color, factor):
+    return tuple(c * factor for c in color)
 
 
 def root(value, degree):
@@ -232,12 +242,14 @@ def theme(name):
         canvas = chat_canvas_alpha(light)
         backdrop = [composite((1, 1, 1) if light else (0, 0, 0), canvas, s) for s in stops]
         fill, on_fill, outline = emphasis(stops, light, core["base_lower"], core["base_low"])
-        tokens.update(accent=fill, on_accent=on_fill, accent_hover=tuple(c * .94 for c in fill), focus=outline)
+        tokens.update(accent=fill, on_accent=on_fill, accent_hover=shade(fill, GRADIENT_HOVER),
+                      accent_active=shade(fill, GRADIENT_ACTIVE), focus=outline)
     else:
         backdrop = [tokens["bg"]] * 3
-        tokens.update(accent=core["accent"], on_accent=ON_ACCENT, accent_hover=FLAT_ACCENT_HOVER,
-                      focus=core["accent"])
-    tokens["link"] = readable_link(core["accent"], backdrop + [tokens["bg"], tokens["surface"]])
+    tokens["link"] = readable_link(BRAND_LINK, backdrop + [tokens["bg"], tokens["surface"]])
+    if not stops:
+        tokens.update(accent=BRAND_FILL, on_accent=ON_ACCENT, accent_hover=shade(BRAND_FILL, FLAT_HOVER),
+                      accent_active=shade(BRAND_FILL, FLAT_ACTIVE), focus=tokens["link"])
     return light, tokens, backdrop
 
 
