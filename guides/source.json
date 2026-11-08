@@ -1,7 +1,7 @@
 {
   "repository": "maj113/MaiCord",
-  "commit": "44b4a52c7173d67993c570daad379a6b51329028",
-  "date": "2026-11-07",
+  "commit": "8d658306e79eb81b1e7db96a1d9f82c54a53ff6c",
+  "date": "2026-11-08",
   "files": {
     "plugin-sdk.md": "include/maicord/sdk/README.md",
     "effects.md": "samples/effects/README.md"
