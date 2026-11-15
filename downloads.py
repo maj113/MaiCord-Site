@@ -24,8 +24,10 @@ REPOSITORIES = {"apt": "maicord.sources", "dnf": "maicord.repo", "pacman-key": "
 # Fingerprint of the repository signing key (packaging/README.md): the pacman steps trust only this key.
 PACMAN_KEY = "27EFAD9C252F3E39887CA28EACB877AA84964FC8"
 REQUIREMENTS = {
-    "windows": "Requires Windows 10 or 11 (64-bit), a CPU with AVX and AES-NI, and a GPU with Direct3D 11 support.",
-    "linux": "Requires x86-64 Linux (a CPU with AVX and AES-NI) with kernel 6.1 or newer, a Wayland session (no X11 yet), "
+    "windows": "Requires Windows 10 or 11 (64-bit), an Intel Haswell (2013), AMD Excavator (2015) or Zen (2017) processor "
+               "or newer, and a GPU with Direct3D 11 support.",
+    "linux": "Requires x86-64 Linux (an Intel Haswell, AMD Excavator or Zen processor or newer) with kernel 6.1 or "
+             "newer, a Wayland session (no X11 yet), "
              "OpenGL ES 3.1 (any current Mesa or NVIDIA driver) and glibc 2.34 or newer, or musl.",
 }
 
