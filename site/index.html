@@ -239,6 +239,7 @@ footer a:hover { color: var(--text); }
       <li>Push-to-talk and per-user volume</li>
       <li>Soundboard and stage channels</li>
       <li>Watch Go Live streams and cameras, decoded on the GPU</li>
+      <li>Go Live: share a screen or a window, with its sound</li>
     </ul></div>
     <div class="card"><h3>Servers</h3><ul>
       <li>Roles, permissions, members, bans and audit log</li>
@@ -286,7 +287,7 @@ footer a:hover { color: var(--text); }
   <details><summary>Is it an official Discord app?</summary><p>No. MaiCord is an unofficial third-party client, not affiliated with or endorsed by Discord Inc. Using third-party clients may violate <a href="https://discord.com/terms">Discord's Terms of Service</a> and could put your account at risk. Use it at your own discretion.</p></details>
   <details><summary>Where are my sign-ins stored?</summary><p>On your computer only. On Windows they are in <code>%LOCALAPPDATA%\MaiCord</code>, encrypted with Windows Data Protection so they can be read only by your Windows account. On Linux they are in <code>~/.local/share/maicord</code> (<code>$XDG_DATA_HOME/maicord</code>), encrypted with a key that your desktop's Secret Service keyring holds, or a private key file when there is no keyring.</p></details>
   <details><summary>How do updates work?</summary><p>On Windows, MaiCord checks GitHub for new releases and verifies each update against a signature built into the client before installing it. On Linux, the one-line installer and tarball installs do the same, the glibc AppImage updates from Settings &gt; Updates the same way (the musl AppImage through AppImageUpdate), and the apt, dnf and pacman packages update through your package manager.</p></details>
-  <details><summary>Can I share my screen or camera?</summary><p>Not yet. You can join voice, watch Go Live streams and see cameras today; sending video and screen share are on the roadmap.</p></details>
+  <details><summary>Can I share my screen or camera?</summary><p>Your screen, yes: Go Live shares a screen or a window, with its sound, encoded on your GPU and end-to-end encrypted. Sending camera video is not there yet; you can see others' cameras.</p></details>
   <details><summary>Does it run on macOS or on a phone?</summary><p>No. MaiCord runs on Windows 10 and 11 and on Linux, and uses each system's own APIs directly: Direct3D 11 on Windows, and on Linux Wayland and OpenGL ES.</p></details>
   <details><summary>Does it run on X11?</summary><p>Not yet. The Linux build needs a Wayland session; X11 support is not there yet.</p></details>
 </section>
