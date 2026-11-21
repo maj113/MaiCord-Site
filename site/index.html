@@ -40,12 +40,14 @@
   "image": "https://maicord.com/og.png?v={{version}}",
   "screenshot": [
     {"@type": "ImageObject", "url": "https://maicord.com/screenshots/hero.avif", "width": 1440, "height": 900, "caption": "The Silk Waves theme on a September night, with channel tabs in the title bar"},
-    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/dark.avif", "width": 1440, "height": 900, "caption": "A server channel in the dark theme"},
+    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/dark.avif", "width": 1440, "height": 900, "caption": "A server channel in the dark theme, with role gradients on names"},
     {"@type": "ImageObject", "url": "https://maicord.com/screenshots/light.avif", "width": 1440, "height": 900, "caption": "The light theme"},
+    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/hub.avif", "width": 1440, "height": 900, "caption": "The Server Hub with Most Game Time and Popular Games"},
+    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/channels.avif", "width": 1440, "height": 900, "caption": "Browse Channels in Channels & Roles"},
     {"@type": "ImageObject", "url": "https://maicord.com/screenshots/profile.avif", "width": 1440, "height": 900, "caption": "A profile popout with a game activity"},
     {"@type": "ImageObject", "url": "https://maicord.com/screenshots/commands.avif", "width": 1440, "height": 900, "caption": "The slash command picker"},
     {"@type": "ImageObject", "url": "https://maicord.com/screenshots/bot.avif", "width": 1440, "height": 900, "caption": "A bot's reply with link buttons in the Sunset theme"},
-    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/settings.avif", "width": 1440, "height": 900, "caption": "Appearance settings"}
+    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/settings.avif", "width": 1440, "height": 900, "caption": "Appearance settings, with the version under the sidebar"}
   ],
   "license": "https://www.mozilla.org/en-US/MPL/2.0/",
   "isAccessibleForFree": true,
@@ -195,7 +197,7 @@ footer a:hover { color: var(--text); }
   <p class="fine">Free and open source (MPL-2.0) · Windows 10 and 11 (64-bit), Linux (x86-64) · Updates itself · <a href="#install">Install options</a> · <a href="https://github.com/maj113/MaiCord/releases">All releases</a></p>
 </header>
 
-<figure class="shot"><picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/hero.avif 1440w, screenshots/hero@2x.avif 2880w" sizes="min(1120px, calc(100vw - 40px))"><img src="screenshots/hero-live.avif" data-rest="screenshots/hero.avif" width="1440" height="900" fetchpriority="high" decoding="async" alt="MaiCord in the Silk Waves theme on a September night, its violet ribbon drifting behind a busy #general channel. Channel tabs fill the title bar: #general is open beside three more channels and a media tab that plays a trailer, and the server's name sits by the window buttons. Juniper finishes typing and posts, reactions land and Ada replies with a code block. Mai sends a party GIF with /gif, then runs /release, and a bot answers with a release card and link buttons. Around the chat: the server and channel lists, and a member list with roles, activities and server tags."></picture></figure>
+<figure class="shot"><picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/hero.avif 1440w, screenshots/hero@2x.avif 2880w" sizes="min(1120px, calc(100vw - 40px))"><img src="screenshots/hero-live.avif" data-rest="screenshots/hero.avif" width="1440" height="900" fetchpriority="high" decoding="async" alt="MaiCord in the Silk Waves theme on a September night, its violet ribbon drifting behind a busy #general channel. Channel tabs fill the title bar: #general is open beside three more channels and a media tab that plays a trailer, and the server's name sits by the window buttons. Juniper finishes typing and posts, reactions land and Ada replies with a code block. Mai sends a party GIF with /gif, then runs /release, and a bot answers with a release card and link buttons. Around the chat: the server list, a channel list led by the Server Hub and Channels &amp; Roles, and a member list with role gradients on names, name styles, activities and server tags."></picture></figure>
 
 <div class="stats">
   {{downloads_stat}}
@@ -213,12 +215,14 @@ footer a:hover { color: var(--text); }
   <h2>Screenshots</h2>
   <p>These are captures of the Windows build: every pixel is drawn by MaiCord's own Direct3D&nbsp;11 renderer, and the Linux build draws the same interface through OpenGL&nbsp;ES. The people, servers and messages are made up.</p>
   <div class="gallery">
-    <figure><a href="screenshots/dark@2x.avif"><img src="screenshots/dark.avif" srcset="screenshots/dark.avif 1440w, screenshots/dark@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="The same channel in the dark theme: an image with reactions, a reply, a link preview, server tags and the member list."></a><figcaption>The dark theme.</figcaption></figure>
+    <figure><a href="screenshots/dark@2x.avif"><img src="screenshots/dark.avif" srcset="screenshots/dark.avif 1440w, screenshots/dark@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="The same channel in the dark theme: an image with reactions, a reply, a link preview and a role mention, names in their role gradients and name styles, server tags, and the member list."></a><figcaption>The dark theme.</figcaption></figure>
     <figure><a href="screenshots/light@2x.avif"><img src="screenshots/light.avif" srcset="screenshots/light.avif 1440w, screenshots/light@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="The same channel in the light theme."></a><figcaption>The light theme.</figcaption></figure>
+    <figure><a href="screenshots/hub@2x.avif"><img src="screenshots/hub.avif" srcset="screenshots/hub.avif 1440w, screenshots/hub@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="The Server Hub page in place of the chat: the server's banner with its online, member and boost counts, a Most Game Time leaderboard with medals, play times and game icons, Popular Games with covers, and a text widget."></a><figcaption>The Server Hub.</figcaption></figure>
+    <figure><a href="screenshots/channels@2x.avif"><img src="screenshots/channels.avif" srcset="screenshots/channels.avif 1440w, screenshots/channels@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="Channels &amp; Roles on its Browse Channels tab: the server's categories, each with a Follow Category box over its channels, and a follow box and the last activity for each channel."></a><figcaption>Browse Channels in Channels &amp; Roles.</figcaption></figure>
     <figure><a href="screenshots/commands@2x.avif"><img src="screenshots/commands.avif" srcset="screenshots/commands.avif 1440w, screenshots/commands@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="The slash command picker open above the composer: a rail of apps, then a bot's commands and the built-in ones with their descriptions."></a><figcaption>Slash commands from your apps and the built-in ones.</figcaption></figure>
     <figure><a href="screenshots/bot@2x.avif"><img src="screenshots/bot.avif" srcset="screenshots/bot.avif 1440w, screenshots/bot@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="A bot's reply to /release in the Sunset theme, with a release card and link buttons under the command attribution."></a><figcaption>App replies with buttons, in the Sunset theme.</figcaption></figure>
     <figure><a href="screenshots/profile@2x.avif"><img src="screenshots/profile.avif" srcset="screenshots/profile.avif 1440w, screenshots/profile@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="A profile popout over the channel, showing a banner, bio, server tag, role and a game activity card with artwork and elapsed time."></a><figcaption>Profiles with roles and rich presence.</figcaption></figure>
-    <figure><a href="screenshots/settings@2x.avif"><img src="screenshots/settings.avif" srcset="screenshots/settings.avif 1440w, screenshots/settings@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="The Appearance page of MaiCord's settings: theme and colour-theme choices, a Your themes row with a tile to browse themes, and buttons to customize the theme and browse effects."></a><figcaption>Appearance settings.</figcaption></figure>
+    <figure><a href="screenshots/settings@2x.avif"><img src="screenshots/settings.avif" srcset="screenshots/settings.avif 1440w, screenshots/settings@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="The Appearance page of MaiCord's settings: theme and colour-theme choices, a Your themes row with a tile to browse themes, buttons to customize the theme and browse effects, and the version under the sidebar."></a><figcaption>Appearance settings.</figcaption></figure>
   </div>
 </section>
 
@@ -233,10 +237,12 @@ footer a:hover { color: var(--text); }
       <li>Slash commands, app buttons, select menus and modals</li>
       <li>Voice messages, an emoji, GIF and sticker picker, and file drag and drop</li>
       <li>Search filters, mentions inbox and a Ctrl+K quick switcher</li>
+      <li>Display name styles and role gradients, as in Discord</li>
     </ul></div>
     <div class="card"><h3>Voice and video</h3><ul>
       <li>Voice channels with end-to-end encryption (DAVE)</li>
-      <li>Push-to-talk and per-user volume</li>
+      <li>Push-to-talk, per-user volume and voice user limits</li>
+      <li>Join, leave and connection sounds</li>
       <li>Soundboard and stage channels</li>
       <li>Watch Go Live streams and cameras, decoded on the GPU</li>
       <li>Go Live: share a screen or a window, with its sound</li>
@@ -244,7 +250,8 @@ footer a:hover { color: var(--text); }
     <div class="card"><h3>Servers</h3><ul>
       <li>Roles, permissions, members, bans and audit log</li>
       <li>Emoji, stickers, soundboard and invites</li>
-      <li>Scheduled events and community onboarding</li>
+      <li>Scheduled events, and Channels &amp; Roles with Browse Channels</li>
+      <li>The Server Hub: banner, Most Game Time and Popular Games</li>
       <li>Per-server profiles and privacy settings</li>
     </ul></div>
     <div class="card"><h3>Accounts</h3><ul>
@@ -258,6 +265,8 @@ footer a:hover { color: var(--text); }
       <li>Spellcheck: Windows text services, or Hunspell or Enchant on Linux</li>
       <li>Screen readers: UI Automation on Windows, AT-SPI on Linux</li>
       <li>Signed automatic updates</li>
+      <li>A connection status in the title bar</li>
+      <li>The window opens where you closed it</li>
     </ul></div>
     <div class="card"><h3>Make it yours</h3><ul>
       <li>Themes for colors, type, spacing and animated backgrounds</li>
