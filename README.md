@@ -27,19 +27,23 @@ The pages:
   `downloads.py` makes the download buttons and the Install section from the
   release's assets, which `release.yml` names (`MaiCord-<v>-windows-x64.zip`,
   `MaiCord-<v>-x86_64.AppImage` and `-musl`, `maicord-<v>-linux-x86_64[-musl].tar.gz`,
-  `install.sh`): the page links each by name with its size from the API, and
-  leaves out what the release lacks. Until a release has Linux files the Linux
-  button leads to the releases page and the Install section says so. The apt,
+  `install.sh`, `MaiCord-<v>-android-arm64.apk`): the page links each by name with its size from the API, and
+  leaves out what the release lacks. Until a release has Linux files (or an
+  APK) the Linux (or Android) button leads to the releases page and the Install
+  section says so. The apt,
   dnf and pacman repositories (`maj113.github.io/MaiCord/repo/`) are probed
   with one HEAD request each, so their commands appear once they are
   published. All downloads are in the HTML; a line in the head sets
   `data-os` on `<html>` from `navigator.userAgentData.platform` and the user
-  agent (nothing is sent anywhere) and the CSS shows one hero button, or both
-  with a note for other systems. Without scripts both stay. Names and sizes
+  agent (nothing is sent anywhere) and the CSS shows one hero button, or all
+  with a note for other systems. On Android it shows the APK, with a link to
+  the Windows and Linux downloads in the Install section, where the Android
+  card comes first. Without scripts all stay. `test_downloads.py` checks that
+  line against a list of user agents. Names and sizes
   come from the release, so the hourly run is all it takes after a release:
   nothing in `release.yml` is needed. To see the page of a release with Linux
-  files before it exists: `build.py --releases FILE --repositories all`, where
-  FILE is the API's release list with the Linux assets added.
+  or Android files before it exists: `build.py --releases FILE --repositories all`, where
+  FILE is the API's release list with those assets added.
 - `/plugins`, `/themes`, `/effects` and a detail page per item, `/plugins/develop`
   and `/effects/develop` (the developer guides) and `404.html`: generated from
   MaiCord's signed catalog and the guides. `CATALOG.md` describes them.
@@ -169,3 +173,18 @@ published (the hourly run, or Actions > Deploy > Run workflow, picks it up):
    `site/index.html` are measurements of one machine; repeat them
    (`tools\perf\run_perf.ps1 -ProductionStartup` on Windows, a Linux client
    run with `tools/linux_memory_report.py`) when they change.
+
+## Release checklist (0.9.0, the first with Android)
+
+The hero and the Install section have an Android button and card, which lead
+to the releases page until a release has `MaiCord-<v>-android-arm64.apk`
+(`release.yml`'s `android` job, on while MaiCord's repository variable
+`MAICORD_ANDROID_RELEASES` is `true`). After MaiCord 0.9.0 is published:
+
+1. Open `https://maicord.com/` on an Android phone: the hero shows only
+   "Download for Android" with the APK's size and the "On a computer?" link,
+   the Install section starts with the Android card, and the APK downloads.
+   The build log says `has no Android APK` while the release lacks one.
+2. On Windows and Linux the hero still shows only that system's button.
+3. Then add Android to the copy that names the systems: the title and the
+   lead of the hero, the line below it, the description and the link card.

@@ -177,6 +177,8 @@ def build(out, catalog_data, releases=None, repositories="probe"):
         sys.exit(f"{latest['tag_name']} has no Windows archive.")
     if not assets["appimage"]:
         print(f"{latest['tag_name']} has no Linux AppImage: the Linux button leads to the releases page")
+    if not assets["android"]:
+        print(f"{latest['tag_name']} has no Android APK: the Android button leads to the releases page")
     found = (downloads.probe() if repositories == "probe" else {key: repositories == "all" for key in downloads.REPOSITORIES})
     runs = get("/actions/workflows/ci.yml/runs?branch=master&status=completed&per_page=1")["workflow_runs"]
     passing = bool(runs) and runs[0]["conclusion"] == "success"

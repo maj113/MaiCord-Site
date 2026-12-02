@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://maicord.com/">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=localStorage.getItem("theme");if(/^(dark|light|amoled|aurora|sunset|ocean|aurora-light)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script>
-<script>try{var d=navigator.userAgentData,p=((d&&d.platform)||"")+" "+navigator.userAgent;document.documentElement.dataset.os=/Android|CrOS|Chrome OS|Mobi|iPhone|iPad|aarch64|\barm/i.test(p)?"other":/Windows|Win64|Win32/.test(p)?"windows":/Linux/.test(p)?"linux":"other"}catch(e){}</script>
+<script>try{var d=navigator.userAgentData,p=((d&&d.platform)||"")+" "+navigator.userAgent;document.documentElement.dataset.os=/Android/i.test(p)?"android":/CrOS|Chrome OS|Mobi|iPhone|iPad|aarch64|\barm/i.test(p)?"other":/Windows|Win64|Win32/.test(p)?"windows":/Linux/.test(p)?"linux":"other"}catch(e){}</script>
 <meta name="theme-color" content="#1a1a1e" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f9fafc" media="(prefers-color-scheme: light)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -135,10 +135,11 @@ details p { margin: 0; padding: 0 18px 16px; color: var(--muted); }
 .notes p { padding: 0; margin: 12px 0; }
 .notes p.more { margin: 16px 0 12px; }
 .button small { font-weight: 400; opacity: .8; }
-.os-note { display: none; }
-html[data-os="windows"] .dl-linux, html[data-os="linux"] .dl-windows { display: none; }
-html[data-os="other"] .os-note { display: block; }
-html[data-os="linux"] .os-linux { order: -1; }
+.os-note, .android-note { display: none; }
+html[data-os="windows"] .dl-linux, html[data-os="windows"] .dl-android, html[data-os="linux"] .dl-windows,
+html[data-os="linux"] .dl-android, html[data-os="android"] .dl-windows, html[data-os="android"] .dl-linux { display: none; }
+html[data-os="other"] .os-note, html[data-os="android"] .android-note { display: block; }
+html[data-os="linux"] .os-linux, html[data-os="android"] .os-android { order: -1; }
 .installs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0 0 32px; }
 .installs h3 { font-size: 20px; margin: 0 0 12px; }
 .installs ol.steps { margin-bottom: 12px; }
@@ -193,7 +194,8 @@ footer a:hover { color: var(--text); }
     <a class="button secondary" href="https://github.com/maj113/MaiCord"><span><span class="wide">View source</span><span class="narrow">Source</span> on GitHub</span></a>
     <p class="status"><a href="#changelog">v{{version}}</a><time datetime="{{release_date_iso}}">{{release_date_short}}</time><a class="ci" href="{{ci_url}}"><span class="dot {{ci_class}}"></span>Build {{ci_state}}</a></p>
   </div>
-  <p class="fine os-note">MaiCord runs on 64-bit Windows and on x86-64 Linux. Download either one.</p>
+  <p class="fine os-note">MaiCord runs on 64-bit Windows, on x86-64 Linux and on Android 13 or newer (arm64). Download the one you need.</p>
+  <p class="fine android-note">On a computer? The <a href="#install">Windows and Linux downloads</a> are below.</p>
   <p class="fine">Free and open source (MPL-2.0) · Windows 10 and 11 (64-bit), Linux (x86-64) · Updates itself · <a href="#install">Install options</a> · <a href="https://github.com/maj113/MaiCord/releases">All releases</a></p>
 </header>
 

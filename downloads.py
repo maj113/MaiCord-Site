@@ -3,16 +3,17 @@ hero buttons and the Install section built from them.
 
 release.yml and packaging/ fix the asset names (names()), so the page links the
 files by name, with the size the GitHub API gives, and leaves out what the
-release does not have: a release without a Linux build gets a Linux button that
-leads to the releases page, and a way to install that needs a file or a
-repository the build cannot find is not listed. The package repositories
-(REPOSITORIES, on PAGES) go live with a release's repository job, not with the
-release, so each is probed with one HEAD request. The hourly build picks all of
-this up when it appears.
+release does not have: a release without a Linux or an Android build gets a
+button for that system that leads to the releases page, and a way to install
+that needs a file or a repository the build cannot find is not listed. The
+package repositories (REPOSITORIES, on PAGES) go live with a release's
+repository job, not with the release, so each is probed with one HEAD request.
+The hourly build picks all of this up when it appears.
 
 The page itself picks nothing: every download is in the HTML. A line in the head
 of index.html sets data-os on <html> from the platform and the CSS then shows
-one hero button; without scripts both stay.
+one hero button (on Android the APK, with a link to the desktop downloads below);
+without scripts all stay.
 """
 import html
 import urllib.error
@@ -29,11 +30,13 @@ REQUIREMENTS = {
     "linux": "Requires x86-64 Linux (an Intel Haswell, AMD Excavator or Zen processor or newer) with kernel 6.1 or "
              "newer, a Wayland session (no X11 yet), "
              "OpenGL ES 3.1 (any current Mesa or NVIDIA driver) and glibc 2.34 or newer, or musl.",
+    "android": "Requires Android 13 or newer on a 64-bit ARM (arm64) phone or tablet.",
 }
 
 
 def names(version):
-    """The release's asset names, from release.yml and packaging/ (build_appimage.py, build_tarball.py)."""
+    """The release's asset names, from release.yml and packaging/ (build_appimage.py, build_tarball.py, and
+    tools/release/sign_android.ps1 for the APK)."""
     return {
         "windows": f"MaiCord-{version}-windows-x64.zip",
         "appimage": f"MaiCord-{version}-x86_64.AppImage",
@@ -41,6 +44,7 @@ def names(version):
         "tarball": f"maicord-{version}-linux-x86_64.tar.gz",
         "tarball_musl": f"maicord-{version}-linux-x86_64-musl.tar.gz",
         "installer": "install.sh",
+        "android": f"MaiCord-{version}-android-arm64.apk",
     }
 
 
@@ -81,18 +85,16 @@ def _file(asset):
 
 
 def hero(assets, releases_url):
-    """The download buttons of the hero: Windows, then Linux (the AppImage, or the releases page while the
-    release has no Linux build)."""
-    def button(kind, href, small):
-        return (f'<a class="button primary dl-{kind}" href="{href}"><span>Download <span class="wide">for </span>'
-                f'{kind.capitalize()}</span> <small>{small}</small></a>')
-    windows, linux = assets["windows"], assets["appimage"]
-    if linux:
-        second = button("linux", _url(linux), f'AppImage · {size_text(linux["size"])}')
-    else:
-        second = (f'<a class="button primary dl-linux" href="{html.escape(releases_url)}">'
-                  '<span>Linux</span> <small>all releases</small></a>')
-    return button("windows", _url(windows), size_text(windows["size"])) + "\n    " + second
+    """The download buttons of the hero: Windows, Linux (the AppImage) and Android (the APK); Linux or Android leads
+    to the releases page while the release has no build for it."""
+    def button(kind, asset, small):
+        if not asset:
+            return (f'<a class="button primary dl-{kind}" href="{html.escape(releases_url)}">'
+                    f'<span>{kind.capitalize()}</span> <small>all releases</small></a>')
+        return (f'<a class="button primary dl-{kind}" href="{_url(asset)}"><span>Download <span class="wide">for </span>'
+                f'{kind.capitalize()}</span> <small>{small}{size_text(asset["size"])}</small></a>')
+    return "\n    ".join((button("windows", assets["windows"], ""), button("linux", assets["appimage"], "AppImage · "),
+                          button("android", assets["android"], "APK · ")))
 
 
 def stat(assets):
@@ -158,25 +160,37 @@ def ways(assets, repositories, repo):
 
 def install(assets, repositories, version, release_url, releases_url, repo):
     """The Install section's body: a card per system, then the other ways to install on Linux."""
-    windows, appimage = assets["windows"], assets["appimage"]
+    windows, appimage, android = assets["windows"], assets["appimage"], assets["android"]
+    latest = f"<a href=\"{html.escape(release_url)}\">latest release</a>"
+
+    def missing(system):
+        return (f"<li>The latest release (v{html.escape(version)}) has no {system} build yet. The next one will be on "
+                f"the <a href=\"{html.escape(releases_url)}\">releases page</a>.</li>")
     cards = [
         '<div class="card os os-windows"><h3>Windows</h3><ol class="steps">'
-        f"<li>Download {_file(windows)} from the <a href=\"{html.escape(release_url)}\">latest release</a>.</li>"
+        f"<li>Download {_file(windows)} from the {latest}.</li>"
         "<li>Extract it anywhere, for example <code>%LOCALAPPDATA%\\Programs\\MaiCord</code>.</li>"
         "<li>Run <code>MaiCord.exe</code>. No installer or admin rights are needed.</li></ol>"
         f'<p class="req">{REQUIREMENTS["windows"]}</p></div>']
     if appimage:
-        steps = (f"<li>Download {_file(appimage)} from the <a href=\"{html.escape(release_url)}\">latest release</a>.</li>"
+        steps = (f"<li>Download {_file(appimage)} from the {latest}.</li>"
                  "<li>Make it executable (<code>chmod +x MaiCord-*.AppImage</code>) and run it.</li>"
                  "<li>Optional: run it once with <code>--integrate</code> to add the menu entry and the "
                  "<code>discord://</code> handler.</li>")
         note = ("If it cannot mount itself, run it with <code>APPIMAGE_EXTRACT_AND_RUN=1</code>. "
                 f"{REQUIREMENTS['linux']}")
     else:
-        steps = (f"<li>The latest release (v{html.escape(version)}) has no Linux build yet. The next one will be on the "
-                 f"<a href=\"{html.escape(releases_url)}\">releases page</a>.</li>")
+        steps = missing("Linux")
         note = REQUIREMENTS["linux"]
     cards.append(f'<div class="card os os-linux"><h3>Linux</h3><ol class="steps">{steps}</ol><p class="req">{note}</p></div>')
+    if android:
+        steps = (f"<li>On the phone or tablet, download {_file(android)} from the {latest}.</li>"
+                 "<li>Open it, and let the browser install apps when Android asks.</li>"
+                 "<li>Open MaiCord. It updates itself.</li>")
+    else:
+        steps = missing("Android")
+    cards.append(f'<div class="card os os-android"><h3>Android</h3><ol class="steps">{steps}</ol>'
+                 f'<p class="req">{REQUIREMENTS["android"]}</p></div>')
     other = ways(assets, repositories, repo)
     more = f'\n  <h3 class="more">Other ways to install on Linux</h3>\n  {"".join(other)}' if other else ""
     return f'<div class="installs">{"".join(cards)}</div>{more}'
