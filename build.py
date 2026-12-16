@@ -3,17 +3,18 @@
 plugin, theme and effect pages (/plugins, /themes, /effects, their detail
 pages and the two developer guides) and the 404 page from the catalog, then
 fills the {{placeholders}} in index.html and sitemap.xml with that output and
-with live data from the MaiCord repository (latest release, its Windows and
-Linux downloads with their sizes and the Linux package repositories, see
-downloads.py, the size on disk, CI status and recent changelogs) and the theme colours
-(theme_tokens.py). It draws the link preview card (og.png), the
-apple-touch-icon and one card per catalog page, makes AVIF variants of the
-catalog's previews, and fails when a link, image or sitemap entry of the
-result leads nowhere (check_site.py).
+with the latest release of the MaiCord repository (its Windows, Linux and
+Android downloads with their sizes, see downloads.py, the size on disk and its
+release notes) and the theme colours (theme_tokens.py). It draws the link
+preview card (og.png), the apple-touch-icon and one card per catalog page,
+makes AVIF variants of the catalog's previews, and fails when a link, image or
+sitemap entry of the result leads nowhere (check_site.py).
 
-The pages are deterministic for the same data, so the deploy workflow can
-skip a deploy when nothing changed (the animated AVIF loops are not
-byte-identical between runs, and the comparison looks at pages only).
+The release data is the fallback of the page: live.js fills in a newer release
+in the browser, so a release needs no rebuild. The pages are deterministic for
+the same data, so the deploy workflow can skip a deploy when nothing changed
+(the animated AVIF loops are not byte-identical between runs, and the
+comparison looks at pages only).
 
     pip install -r requirements.txt
     python3 build.py [--out _site] [--catalog fixture|live]
@@ -26,9 +27,8 @@ signature under either is accepted, as in the client), and
 --catalog-url points elsewhere (a mirror, a test server).
 
 GITHUB_TOKEN, when set, raises the API rate limit; public data needs none.
---releases FILE reads the releases from a JSON file instead of the API, and
---repositories all|none assumes the package repositories instead of asking
-Pages: together they rehearse the page of a release with Linux files.
+--releases FILE reads the releases from a JSON file instead of the API, to
+rehearse the page of a release before it exists.
 """
 import argparse
 import datetime
@@ -52,7 +52,8 @@ from markup import inline
 
 REPO = "maj113/MaiCord"
 API = "https://api.github.com/repos/" + REPO
-CHANGELOG_RELEASES = 3
+# The release notes of the latest release are on the page; the ones before it are links.
+EARLIER_RELEASES = 2
 # Sections of generated release notes that the site leaves to GitHub: the
 # long commit list and the per-release download boilerplate.
 SKIPPED_SECTIONS = {"other", "download"}
@@ -128,6 +129,12 @@ def short_date(stamp):
     return f"{day:%b} {day.day}, {day.year}"
 
 
+def version_number(version):
+    """The update manifests' number of a release: 0.9.1 is 9001999 (src/app/update, update_version_text)."""
+    major, minor, patch = (int(part) for part in version.split("."))
+    return ((major * 1000 + minor) * 1000 + patch) * 1000 + 999
+
+
 def notes_html(body, url):
     """Renders the release notes' curated sections; counts the rest."""
     out, items, skipped, section = [], [], 0, None
@@ -163,64 +170,48 @@ def notes_html(body, url):
     return "".join(out)
 
 
-def build(out, catalog_data, releases=None, repositories="probe"):
-    """`releases` is the API's release list (default: fetched); `repositories` is how the Linux package repositories
-    are found: "probe" asks the Pages site, "all" and "none" assume them (to rehearse a page)."""
+def build(out, catalog_data, releases=None):
+    """`releases` is the API's release list (default: fetched)."""
     releases = [r for r in (get("/releases?per_page=20") if releases is None else releases) if not r["draft"]]
     stable = [r for r in releases if not r["prerelease"]]
     if not stable:
         sys.exit("No published stable release.")
     latest = stable[0]
+    version = latest["tag_name"].lstrip("v")
     assets = downloads.find(latest)
     archive = assets["windows"]
     if not archive:
         sys.exit(f"{latest['tag_name']} has no Windows archive.")
-    if not assets["appimage"]:
-        print(f"{latest['tag_name']} has no Linux AppImage: the Linux button leads to the releases page")
-    if not assets["android"]:
-        print(f"{latest['tag_name']} has no Android APK: the Android button leads to the releases page")
-    found = (downloads.probe() if repositories == "probe" else {key: repositories == "all" for key in downloads.REPOSITORIES})
-    runs = get("/actions/workflows/ci.yml/runs?branch=master&status=completed&per_page=1")["workflow_runs"]
-    passing = bool(runs) and runs[0]["conclusion"] == "success"
-
-    entries = []
-    for release in stable[:CHANGELOG_RELEASES]:
-        shown, iso = date_text(release["published_at"])
-        version = release["tag_name"].lstrip("v")
-        opened = " open" if release is latest else ""
-        entries.append(
-            f'<details class="release"{opened}><summary><span class="version">{html.escape(version)}</span>'
-            f'<time datetime="{iso}">{shown}</time></summary>'
-            f'<div class="notes">{notes_html(release["body"] or "", release["html_url"])}</div></details>')
+    for key, name in (("appimage", "Linux AppImage"), ("android", "Android APK")):
+        if not assets[key]:
+            print(f"{latest['tag_name']} has no {name}: its buttons lead to the release page")
 
     shown, iso = date_text(latest["published_at"])
+    earlier = " · ".join(f'<a href="{html.escape(r["html_url"])}">{html.escape(r["tag_name"].lstrip("v"))}</a> '
+                         f'({short_date(r["published_at"])})' for r in stable[1:1 + EARLIER_RELEASES])
     values = {
-        "version": html.escape(latest["tag_name"].lstrip("v")),
+        "version": html.escape(version),
+        "version_number": str(version_number(version)),
         "release_url": html.escape(latest["html_url"]),
         "release_date": shown,
         "release_date_iso": iso,
-        "release_date_short": short_date(latest["published_at"]),
-        "windows_url": html.escape(archive["browser_download_url"]),
+        "windows_file": html.escape(archive["name"]),
         "windows_size": downloads.size_text(archive["size"]),
         "disk_size": downloads.size_text(disk_size(archive)),
-        "downloads_stat": downloads.stat(assets),
-        "downloads_hero": downloads.hero(assets, f"https://github.com/{REPO}/releases"),
-        "downloads_install": downloads.install(assets, found, latest["tag_name"].lstrip("v"), latest["html_url"],
-                                               f"https://github.com/{REPO}/releases", REPO),
-        "ci_state": "passing" if passing else "failing",
-        "ci_class": "ok" if passing else "bad",
-        # The workflow page, not the run: the page then changes only when the
-        # status does, so hourly builds don't redeploy for every CI run.
-        "ci_url": f"https://github.com/{REPO}/actions/workflows/ci.yml?query=branch%3Amaster",
-        "changelog": "\n".join(entries),
+        "downloads_hero": downloads.hero(assets, latest["html_url"]),
+        "downloads_section": downloads.section(assets, latest["html_url"], REPO),
+        "structured_data": downloads.structured_data(assets, version, iso, latest["html_url"]),
+        "release_notes": notes_html(latest["body"] or "", latest["html_url"]),
+        "earlier_releases": earlier,
         "theme_css": theme_tokens.css(),
     }
 
     if os.path.exists(out):
         shutil.rmtree(out)
     shutil.copytree(os.path.join(ROOT, "site"), out)
-    card.render(f"v{latest['tag_name'].lstrip('v')} · {values['release_date_short']} · "
-                "Windows and Linux · No Electron", os.path.join(out, "og.png"))
+    # The card names no version, so a link preview that a chat app keeps for months stays true.
+    card.render("Free and open source · C++, no Electron · The Android build is experimental",
+                os.path.join(out, "og.png"))
     card.touch_icon(os.path.join(out, "apple-touch-icon.png"))
     # The catalog pages come first: the home page and the sitemap take their navigation, shared CSS and
     # script, catalog section and page list from them.
@@ -240,7 +231,7 @@ def build(out, catalog_data, releases=None, repositories="probe"):
     if problems:
         sys.exit("The built site is inconsistent:\n" + "\n".join(problems))
     print(f"Built {len(catalog_data['items'])} catalog items ({'live' if catalog_data['live'] else 'fixture'})")
-    print(f"Built {out}: {values['version']} ({values['release_date']}), CI {values['ci_state']}")
+    print(f"Built {out}: {values['version']} ({values['release_date']})")
 
 
 if __name__ == "__main__":
@@ -251,9 +242,7 @@ if __name__ == "__main__":
     parser.add_argument("--catalog-key", default=os.environ.get("MAICORD_CATALOG_KEY"))
     parser.add_argument("--catalog-next-key", default=os.environ.get("MAICORD_CATALOG_NEXT_KEY"))
     parser.add_argument("--releases", help="a JSON file with the releases as the API lists them, instead of the API "
-                                          "(rehearse a release that has Linux files)")
-    parser.add_argument("--repositories", choices=("probe", "all", "none"), default="probe",
-                        help="whether the Linux package repositories exist: probe the Pages site (default) or assume")
+                                          "(rehearse a release before it exists)")
     args = parser.parse_args()
     try:
         data = catalog.load(args.catalog == "live", args.catalog_url, args.catalog_key, next_key_hex=args.catalog_next_key)
@@ -263,4 +252,4 @@ if __name__ == "__main__":
     if args.releases:
         with open(args.releases, encoding="utf-8") as f:
             listed = json.load(f)
-    build(args.out, data, listed, args.repositories)
+    build(args.out, data, listed)

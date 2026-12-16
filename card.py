@@ -1,5 +1,5 @@
 """Draws the 1200x630 link preview cards as small palette PNGs: og.png with
-the current release details, and one card per catalog page (name, kind,
+the systems MaiCord runs on, and one card per catalog page (name, kind,
 summary and its preview picture).
 
 Drawn directly with Pillow and the bundled Inter fonts rather than screenshot
@@ -20,7 +20,7 @@ TEXT = (242, 244, 247)
 MUTED = (181, 186, 193)
 ACCENT = (139, 92, 246)  # #8B5CF6, the brand colour; the tile fades to ACCENT_END at its lower edge
 ACCENT_END = (192, 38, 211)  # #C026D3
-TAGLINE = "A lightweight, native Discord client for Windows and Linux"
+TAGLINE = "A lightweight, native Discord client for Windows, Linux and Android"
 FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
 # The card uses a few dozen colours (the logo tile's gradient takes most of
 # them); everything else is antialiased edges. The palette is the smallest
@@ -79,7 +79,7 @@ def palette(card):
 
 
 def render(details, path):
-    """details: the muted line under the tagline, e.g. "v0.3.1 · 5.6 MB"."""
+    """details: the muted line under the tagline, e.g. "Windows · Linux · No Electron"."""
     s = SCALE
     image = Image.new("RGB", (WIDTH * s, HEIGHT * s), BACKGROUND)
     draw = ImageDraw.Draw(image)

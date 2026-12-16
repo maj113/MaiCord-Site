@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""Self-check for downloads.py: the asset lookup, the hero buttons and the Install section for a release with and
-without Linux and Android files, the repository probe (a 404 is "not published", any other failure raises), and the
-line in the head of site/index.html that picks the visitor's system from the user agent. Offline:
+"""Self-check for downloads.py: the asset lookup, the hero buttons, the Download section and the structured data for a
+release with and without Linux and Android files, and the line in the head of site/index.html that picks the visitor's
+system from the user agent. Offline:
 
     python3 test_downloads.py
 """
-import io
+import json
 import os
 import re
 import sys
-import urllib.error
 
 import downloads
 
 BASE = "https://github.com/maj113/MaiCord/releases/download/v9.9.9/"
-RELEASES = "https://github.com/maj113/MaiCord/releases"
+RELEASE = "https://github.com/maj113/MaiCord/releases/tag/v9.9.9"
 LINUX = ("MaiCord-9.9.9-x86_64.AppImage", "MaiCord-9.9.9-x86_64-musl.AppImage", "maicord-9.9.9-linux-x86_64.tar.gz",
          "maicord-9.9.9-linux-x86_64-musl.tar.gz", "install.sh")
 ANDROID = "MaiCord-9.9.9-android-arm64.apk"
@@ -54,46 +53,40 @@ def release(*names):
                                               for n in ("MaiCord-9.9.9-windows-x64.zip", "SHA256SUMS.txt", *names)]}
 
 
-def install(assets, repositories):
-    return downloads.install(assets, repositories, "9.9.9", "https://github.com/maj113/MaiCord/releases/tag/v9.9.9", RELEASES,
-                             "maj113/MaiCord")
-
-
 def main():
-    none = {key: False for key in downloads.REPOSITORIES}
-    every = {key: True for key in downloads.REPOSITORIES}
-
-    # A release with only the Windows zip: the Linux and Android buttons lead to the releases page and nothing else is
-    # offered.
+    # A release with only the Windows zip: the Linux and Android buttons lead to the release page, with no size and no
+    # file name for live.js to swap, and only the ways that need no file of the release are offered.
     old = downloads.find(release())
     assert old["windows"] and not any(old[k] for k in old if k != "windows"), "only the Windows asset is found"
-    hero = downloads.hero(old, RELEASES)
-    assert f'class="button primary dl-linux" href="{RELEASES}"' in hero and "AppImage" not in hero, hero
-    assert f'class="button primary dl-android" href="{RELEASES}"' in hero and "APK" not in hero, hero
-    assert BASE + "MaiCord-9.9.9-windows-x64.zip" in hero and "5.5 MB" in hero
-    page = install(old, none)
-    assert "has no Linux build" in page and "Other ways" not in page and "AppImage" not in page
-    assert "has no Android build" in page and ".apk" not in page
-    assert "MaiCord.exe" in page and "Wayland" in page
+    hero = downloads.hero(old, RELEASE)
+    assert f'class="button primary dl dl-linux" href="{RELEASE}">' in hero and "AppImage" not in hero, hero
+    assert f'class="button primary dl dl-android" href="{RELEASE}">' in hero and "APK" not in hero, hero
+    assert (f'href="{BASE}MaiCord-9.9.9-windows-x64.zip" data-file="MaiCord-9.9.9-windows-x64.zip"' in hero and
+            '<span class="size">5.5 MB</span>' in hero), hero
+    page = downloads.section(old, RELEASE, "maj113/MaiCord")
+    assert "MaiCord.exe" in page and "Wayland" in page and "Android 13" in page
+    assert "install.sh | sh" in page and "maicord.sources" in page and "Tarball" not in page and "musl)" not in page
 
-    # A release with the Linux files and the APK: the AppImage and APK buttons and every file-based way; repository
-    # ways only when probed.
+    # A release with the Linux files and the APK: every button links its file with the size, and every way is listed.
     new = downloads.find(release(*LINUX, ANDROID))
     assert all(new.values()), new
-    hero = downloads.hero(new, RELEASES)
-    assert BASE + "MaiCord-9.9.9-x86_64.AppImage" in hero and "AppImage · 5.5 MB" in hero and f'href="{RELEASES}"' not in hero
-    assert f'class="button primary dl-android" href="{BASE}{ANDROID}"' in hero and "APK · 5.5 MB" in hero, hero
-    page = install(new, none)
-    assert f'class="card os os-android"' in page and BASE + ANDROID in page and "Android 13" in page
+    hero = downloads.hero(new, RELEASE)
+    assert f'href="{BASE}MaiCord-9.9.9-x86_64.AppImage"' in hero and "AppImage · <span" in hero and RELEASE not in hero
+    assert f'class="button primary dl dl-android" href="{BASE}{ANDROID}" data-file="{ANDROID}"' in hero, hero
+    page = downloads.section(new, RELEASE, "maj113/MaiCord")
+    assert 'id="android"' in page and BASE + ANDROID in page and "Experimental" in page and "install unknown apps" in page
     assert "curl -fsSL https://github.com/maj113/MaiCord/releases/latest/download/install.sh | sh" in page
     assert BASE + "maicord-9.9.9-linux-x86_64.tar.gz" in page and BASE + "MaiCord-9.9.9-x86_64-musl.AppImage" in page
-    assert "apt" not in page and "dnf" not in page and "pacman" not in page, "repositories that do not answer are left out"
-    page = install(new, every)
     for text in ("maicord.sources", "maicord.repo", "pacman-key --lsign-key " + downloads.PACMAN_KEY, "sudo pacman -Syu maicord"):
         assert text in page, text
     assert "SigLevel = Required" in page and "arch/$arch" in page
-    page = install(new, dict(every, pacman=False))
-    assert "pacman" not in page, "the pacman steps need the key and the database"
+
+    # The structured data names each system's file and size, and the release page for a file the release lacks.
+    apps = json.loads(downloads.structured_data(new, "9.9.9", "2026-12-16", RELEASE))["@graph"]
+    assert [a["downloadUrl"] for a in apps] == [BASE + "MaiCord-9.9.9-windows-x64.zip", BASE + LINUX[0], BASE + ANDROID]
+    assert all(a["fileSize"] == "5.5 MB" and a["softwareVersion"] == "9.9.9" for a in apps), apps
+    apps = json.loads(downloads.structured_data(old, "9.9.9", "2026-12-16", RELEASE))["@graph"]
+    assert apps[2]["downloadUrl"] == RELEASE and "fileSize" not in apps[2], apps[2]
 
     # The musl names are not mistaken for the glibc ones.
     only_musl = downloads.find(release("MaiCord-9.9.9-x86_64-musl.AppImage"))
@@ -104,29 +97,6 @@ def main():
     pick = detector()
     for (platform, agent), expected in VISITORS:
         assert pick(platform, agent) == expected, (platform, agent, pick(platform, agent), expected)
-
-    # probe(): 200 is published, 404 is not, anything else raises.
-    responses = {}
-
-    def fake(request, timeout):
-        answer = responses[request.full_url]
-        if answer == 200:
-            return io.BytesIO(b"")
-        raise urllib.error.HTTPError(request.full_url, answer, "x", {}, None)
-    real, downloads.urllib.request.urlopen = downloads.urllib.request.urlopen, fake
-    try:
-        files = {"apt": "maicord.sources", "dnf": "maicord.repo"}
-        responses.update({downloads.PAGES + "maicord.sources": 200, downloads.PAGES + "maicord.repo": 404})
-        assert downloads.probe(files) == {"apt": True, "dnf": False}
-        responses[downloads.PAGES + "maicord.repo"] = 503
-        try:
-            downloads.probe(files)
-        except urllib.error.HTTPError:
-            pass
-        else:
-            raise AssertionError("a server error must not read as 'not published'")
-    finally:
-        downloads.urllib.request.urlopen = real
     print("Downloads: ok")
 
 

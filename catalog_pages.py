@@ -234,6 +234,22 @@ def nav_html(up, current=None, anchors=()):
             f'    <div id="theme-menu" role="menu" aria-label="Theme" hidden>{picker}</div>\n  </div>\n</nav>')
 
 
+def footer_html(up):
+    """The footer every page shares. `up` leads from the page to the site root, as in nav_html."""
+    return (f'<footer>\n  <div class="wrap">\n    <div class="links">\n'
+            '      <a href="https://github.com/maj113/MaiCord">Source</a>\n'
+            '      <a href="https://github.com/maj113/MaiCord/releases">Releases</a>\n'
+            '      <a href="https://github.com/maj113/MaiCord/issues">Issues</a>\n'
+            '      <a href="https://github.com/maj113/MaiCord-plugins">Catalog on GitHub</a>\n'
+            f'      <a href="{up}plugins/develop/">Plugin guide</a>\n'
+            f'      <a href="{up}effects/develop/">Effect guide</a>\n'
+            '      <a href="https://github.com/maj113/MaiCord/blob/master/LICENSE">License</a>\n'
+            '      <a href="https://github.com/maj113/MaiCord/blob/master/SECURITY.md">Security</a>\n'
+            '    </div>\n'
+            '    <p>MaiCord is an unofficial client: it is not made, endorsed or supported by Discord Inc. '
+            'Discord is a trademark of Discord Inc.</p>\n  </div>\n</footer>')
+
+
 class Site:
     def __init__(self, catalog, theme_css):
         self.catalog, self.live = catalog, catalog["live"]
@@ -295,19 +311,7 @@ class Site:
 {notice}{body}
 </main>
 </div>
-<footer>
-  <div class="wrap">
-    <div class="links">
-      <a href="https://github.com/maj113/MaiCord">Source</a>
-      <a href="https://github.com/maj113/MaiCord-plugins">Catalog on GitHub</a>
-      <a href="{up}plugins/develop/">Plugin guide</a>
-      <a href="{up}effects/develop/">Effect guide</a>
-      <a href="https://github.com/maj113/MaiCord/releases">Releases</a>
-      <a href="https://github.com/maj113/MaiCord/issues">Issues</a>
-    </div>
-    <p>MaiCord is not affiliated with Discord Inc. Discord is a trademark of Discord Inc.</p>
-  </div>
-</footer>
+{footer_html(up)}
 <script>
 {self.site_js}{script}</script>
 </body>
@@ -570,8 +574,8 @@ def detail(site, item):
     <a class="button primary" id="install" href="{link}">Install in MaiCord</a>
     <p class="fine">Opens MaiCord, which shows what you are installing and asks before it changes anything.{f" This effect needs {needs}." if needs else ""}</p>
     <p class="linkrow"><code id="link">{link}</code><button type="button" class="button secondary" id="copy" hidden>Copy link</button><span id="copied" role="status"></span></p>
-    <div role="status"><div class="hint" id="hint" hidden><strong>Nothing opened?</strong><p>MaiCord may not be installed, or your browser blocked the prompt that asks to open it. <a href="../../#install">Get MaiCord</a>, allow the prompt and try again, or find this {info["noun"]} in MaiCord's Browse tab.</p></div></div>
-    <p class="fine" id="help">Nothing happens? MaiCord asks the first time whether it may open <code>maicord://</code> links, so until you agree, copy the link or find this {info["noun"]} in MaiCord's Browse tab. <a href="../../#install">Get MaiCord</a></p>
+    <div role="status"><div class="hint" id="hint" hidden><strong>Nothing opened?</strong><p>MaiCord may not be installed, or your browser blocked the prompt that asks to open it. <a href="../../#download">Get MaiCord</a>, allow the prompt and try again, or find this {info["noun"]} in MaiCord's Browse tab.</p></div></div>
+    <p class="fine" id="help">Nothing happens? MaiCord asks the first time whether it may open <code>maicord://</code> links, so until you agree, copy the link or find this {info["noun"]} in MaiCord's Browse tab. <a href="../../#download">Get MaiCord</a></p>
   </div>
   <div class="panel"><dl class="facts">{facts_html}</dl></div>
   <a class="button secondary" href="{esc(item["source"])}">View source</a>
@@ -659,8 +663,8 @@ def not_found(site):
 HOME_PLUGINS = ("translate", "message-logger", "clear-urls")
 HOME_EFFECTS = ("ascii-rain", "aurora")
 HOME_THEMES = 6
-HOME_ANCHORS = (("screenshots", "Screenshots"), ("features", "Features"), ("install", "Install"),
-                ("changelog", "Changelog"), ("faq", "FAQ"))
+HOME_ANCHORS = (("features", "Features"), ("screenshots", "Screenshots"), ("download", "Download"),
+                ("changelog", "What's new"), ("faq", "FAQ"))
 
 
 def home_section(site):
@@ -686,7 +690,7 @@ def home_section(site):
                       f'<ul class="{classes}">{cards}</ul>')
     return f"""<section id="catalog">
   <h2>Plugins, themes and effects</h2>
-  <p>Extend MaiCord from one official catalog. Plugins add features, themes restyle the interface, and effects draw a live shader behind it. Every item is reviewed, built from public source and signed, MaiCord checks the signature before it installs anything, and a plugin shows what it may do before it runs.</p>
+  <p>MaiCord installs plugins, themes and effects from one catalog. Plugins add features on Windows and Linux, themes change colours, type and motion, and effects draw an animated shader behind the window. Every item is reviewed, built from public source and signed, MaiCord checks the signature before it installs anything, and a plugin shows what it may do before it runs.</p>
   {site.sample_note()}
   {chr(10).join(groups)}
   <p class="fine">Write your own: the <a href="plugins/develop/">plugin guide</a> and the <a href="effects/develop/">effect guide</a>.</p>
@@ -735,5 +739,6 @@ def build(out, catalog_data, theme_css):
     for kind in ("plugin", "effect"):
         write_page(out, f'{KINDS[kind]["path"]}/develop/index.html', develop(site, kind))
     write_page(out, "404.html", not_found(site))
-    return {"nav": nav_html("", anchors=HOME_ANCHORS), "catalog_home": home_section(site), "sitemap_pages": sitemap(site),
-            "chrome_css": site.chrome_css, "cards_css": site.cards_css, "site_js": site.site_js}
+    return {"nav": nav_html("", anchors=HOME_ANCHORS), "footer": footer_html(""), "catalog_home": home_section(site),
+            "sitemap_pages": sitemap(site), "chrome_css": site.chrome_css, "cards_css": site.cards_css,
+            "site_js": site.site_js, "live_js": asset("live.js")}

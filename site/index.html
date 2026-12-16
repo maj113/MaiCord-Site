@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-build="{{version_number}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MaiCord — a lightweight, native Discord client for Windows and Linux</title>
-<meta name="description" content="MaiCord is a free, open-source Discord client for Windows and Linux written in C++. No Electron and no browser engine: a {{windows_size}} portable download on Windows that idles at near-zero CPU.">
+<title>MaiCord — a lightweight, native Discord client for Windows, Linux and Android</title>
+<meta name="description" content="MaiCord is a free, open-source Discord client for Windows, Linux and Android (experimental), written in C++ without Electron or a browser engine. The Windows download is a {{windows_size}} portable zip.">
 <link rel="canonical" href="https://maicord.com/">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=localStorage.getItem("theme");if(/^(dark|light|amoled|aurora|sunset|ocean|aurora-light)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -15,167 +15,125 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MaiCord">
-<meta property="og:title" content="MaiCord — a lightweight, native Discord client for Windows and Linux">
-<meta property="og:description" content="No Electron, no browser engine. A portable Discord client written in C++ that idles at near-zero CPU, for Windows and Linux.">
+<meta property="og:title" content="MaiCord — a lightweight, native Discord client for Windows, Linux and Android">
+<meta property="og:description" content="A free, open-source Discord client for Windows, Linux and Android (experimental), written in C++ without Electron or a browser engine.">
 <meta property="og:url" content="https://maicord.com/">
-<meta property="og:image" content="https://maicord.com/og.png?v={{version}}">
+<meta property="og:image" content="https://maicord.com/og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MaiCord, a native Discord client for Windows and Linux">
+<meta property="og:image:alt" content="MaiCord, a native Discord client for Windows, Linux and Android">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "MaiCord",
-  "description": "A lightweight, native Discord client for Windows and Linux written in C++, drawn with Direct3D 11 on Windows and OpenGL ES on Linux.",
-  "applicationCategory": "CommunicationApplication",
-  "operatingSystem": "Windows 10, Windows 11, Linux",
-  "url": "https://maicord.com/",
-  "downloadUrl": "{{windows_url}}",
-  "softwareVersion": "{{version}}",
-  "datePublished": "{{release_date_iso}}",
-  "fileSize": "{{windows_size}}",
-  "image": "https://maicord.com/og.png?v={{version}}",
-  "screenshot": [
-    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/hero.avif", "width": 1440, "height": 900, "caption": "The Silk Waves theme on a September night, with channel tabs in the title bar"},
-    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/dark.avif", "width": 1440, "height": 900, "caption": "A server channel in the dark theme, with role gradients on names"},
-    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/light.avif", "width": 1440, "height": 900, "caption": "The light theme"},
-    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/hub.avif", "width": 1440, "height": 900, "caption": "The Server Hub with Most Game Time and Popular Games"},
-    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/channels.avif", "width": 1440, "height": 900, "caption": "Browse Channels in Channels & Roles"},
-    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/profile.avif", "width": 1440, "height": 900, "caption": "A profile popout with a game activity"},
-    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/commands.avif", "width": 1440, "height": 900, "caption": "The slash command picker"},
-    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/bot.avif", "width": 1440, "height": 900, "caption": "A bot's reply with link buttons in the Sunset theme"},
-    {"@type": "ImageObject", "url": "https://maicord.com/screenshots/settings.avif", "width": 1440, "height": 900, "caption": "Appearance settings, with the version under the sidebar"}
-  ],
-  "license": "https://www.mozilla.org/en-US/MPL/2.0/",
-  "isAccessibleForFree": true,
-  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-  "codeRepository": "https://github.com/maj113/MaiCord"
-}
+{{structured_data}}
 </script>
 <style>
-@property --g1 { syntax: "<color>"; inherits: true; initial-value: #0000; }
-@property --g2 { syntax: "<color>"; inherits: true; initial-value: #0000; }
-@property --g3 { syntax: "<color>"; inherits: true; initial-value: #0000; }
-:root {
-  --ok: #23a55a; --ok-ring: rgba(35, 165, 90, .2); --warn: #e0a526; --bad: #f25252; --bad-ring: rgba(242, 82, 82, .2);
-  --radius: 8px; --radius-lg: 12px;
-  transition: --g1 .8s, --g2 .8s, --g3 .8s;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
-}
 {{theme_css}}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; font-size: 16px; }
-a { color: var(--link); text-decoration: none; }
-a:hover { text-decoration: underline; }
-.wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
 {{chrome_css}}
 {{cards_css}}
-header.hero { padding: 28px 0 40px; }
-.status { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 0 auto; padding: 0 16px; min-height: 44px; box-sizing: border-box; border: 1px solid var(--control-line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 14px; }
-.status a { color: var(--text); font-weight: 600; }
-.status a.ci { color: var(--muted); font-weight: 400; }
-.status a:hover { text-decoration: none; color: var(--link); }
-.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
-.dot.ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-ring); }
-.dot.bad { background: var(--bad); box-shadow: 0 0 0 3px var(--bad-ring); }
-h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 18px; max-width: 14em; }
-.lead { font-size: 19px; color: var(--muted); max-width: 36em; margin: 0 0 28px; }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.button { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: var(--radius); font-weight: 600; font-size: 15px; }
-.button:hover { text-decoration: none; }
-.primary { background: var(--accent); color: var(--on-accent); }
-.primary:hover { background: var(--accent-hover); }
-.primary:active { background: var(--accent-active); }
-.secondary { background: var(--control); color: var(--text); border: 1px solid var(--control-line); }
-.secondary:hover { background: var(--control-hover); border-color: var(--control-line-hover); }
-.fine { color: var(--muted); font-size: 14px; margin: 16px 0 0; }
-.narrow { display: none; }
-.shot { width: min(1120px, calc(100vw - 40px)); margin: 0 0 56px 50%; transform: translateX(-50%); }
+/* The home page, phone first: one column, then wider grids from 700 and 1000 pixels. */
+section { margin: 0 0 64px; scroll-margin-top: 12px; }
+h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 12px; }
+h3 { font-size: 18px; margin: 0 0 8px; }
+section > p, .intro { color: var(--muted); max-width: 42em; margin: 0 0 24px; }
+.hero { padding: 20px 0 32px; }
+.hero h1 { font-size: clamp(31px, 7vw, 54px); line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 16px; max-width: 15em; text-wrap: balance; }
+.hero .lead { font-size: 17px; max-width: 36em; }
+.hero .actions .button { flex: 1 1 100%; flex-wrap: wrap; column-gap: 8px; padding: 6px 20px; }
+.button small { white-space: nowrap; }
+.hero .fine { margin-top: 14px; }
+/* One hero button for the visitor's system (the line in the head); all three without a script, or on another system. */
+html[data-os="windows"] .dl:not(.dl-windows), html[data-os="linux"] .dl:not(.dl-linux),
+html[data-os="android"] .dl:not(.dl-android) { display: none; }
+.os-note, .android-note { display: none; }
+html[data-os="other"] .os-note, html[data-os="android"] .android-note { display: block; }
+.shot { margin: 0 0 48px; }
 /* Shots are 1440x900 DIPs of a window with 8 DIP corners, so the radius scales with the picture. */
-.shot img, .gallery img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .5556% / .8889%; background: var(--surface); box-shadow: var(--window-shadow); }
-.shot img { --window-shadow: 0 2px 8px rgb(0 0 0 / .2), 0 24px 64px rgb(0 0 0 / .35); }
-.gallery img { --window-shadow: 0 1px 4px rgb(0 0 0 / .15), 0 8px 24px rgb(0 0 0 / .2); }
-.gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
-.gallery figure { margin: 0; }
-.gallery a { display: block; }
-.gallery figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; margin: 0 0 80px; }
-.stats div { background: var(--surface); padding: 20px; box-shadow: 0 0 0 1px var(--line); }
-.stats b { display: block; font-size: 26px; letter-spacing: -0.01em; }
-.stats span { color: var(--muted); font-size: 14px; }
-section { margin: 0 0 80px; }
-h2 { font-size: 28px; letter-spacing: -0.01em; margin: 0 0 12px; }
-section > p { color: var(--muted); max-width: 40em; margin: 0 0 28px; }
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px; }
-.card h3 { font-size: 16px; margin: 0 0 8px; }
+.shot img, .gallery img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .5556% / .8889%; background: var(--surface); }
+.shot img { box-shadow: 0 2px 8px rgb(0 0 0 / .2), 0 24px 64px rgb(0 0 0 / .35); }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; background: var(--line); }
+.stats div { background: var(--surface); padding: 16px; }
+.stats b { display: block; font-size: 24px; line-height: 1.25; letter-spacing: -0.01em; }
+.stats div > span { color: var(--muted); font-size: 14px; }
+.grid { display: grid; gap: 12px; }
+.card, .platform, .channels { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px; }
 .card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
 .card li + li { margin-top: 4px; }
-ol.steps { margin: 0 0 24px; padding-left: 22px; }
-ol.steps li { margin-bottom: 8px; }
-code { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-size: 0.9em; background: var(--control); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
-details { background: var(--surface); border: 1px solid var(--control-line); border-radius: var(--radius); margin-bottom: 8px; }
-summary { cursor: pointer; padding: 14px 18px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+/* Screenshots: a row to swipe on a phone, a grid from 700 pixels. */
+.gallery { display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: 12px; margin: 0 -20px; padding: 0 20px 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; overscroll-behavior-x: contain; }
+.gallery figure { margin: 0; scroll-snap-align: start; }
+.gallery a { display: block; }
+.gallery img { box-shadow: 0 1px 4px rgb(0 0 0 / .15), 0 8px 24px rgb(0 0 0 / .2); }
+.gallery figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+/* Downloads */
+.platforms { display: grid; gap: 12px; margin: 0 0 24px; }
+.platform { display: flex; flex-direction: column; }
+.platform h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 22px; margin: 0; }
+.platform .req { color: var(--muted); font-size: 14px; margin: 2px 0 14px; }
+.platform .button { width: 100%; }
+.badge { padding: 1px 9px; border: 1px solid var(--warn); border-radius: 999px; color: var(--text); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+ol.steps { margin: 14px 0; padding-left: 22px; }
+ol.steps li + li { margin-top: 6px; }
+.platform details { margin: auto 0 0; }
+html[data-os="linux"] .os-linux, html[data-os="android"] .os-android { order: -1; }
+.ways h3 { margin: 0 0 12px; }
+.channels { margin: 24px 0 0; }
+.channels p { margin: 8px 0 0; color: var(--muted); max-width: 52em; }
+.channels b { color: var(--text); }
+details { background: var(--surface); border: 1px solid var(--control-line); border-radius: var(--radius); margin: 0 0 8px; }
+summary { cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 44px; padding: 11px 16px; font-weight: 600; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; color: var(--muted); font-weight: 400; }
-details[open] summary::after { content: "−"; }
-details p { margin: 0; padding: 0 18px 16px; color: var(--muted); }
-.release summary { align-items: baseline; justify-content: flex-start; }
-.release summary::after { margin-left: auto; }
-.release .version { font-size: 18px; }
-.release time { color: var(--muted); font-weight: 400; font-size: 14px; }
-.notes { padding: 0 18px 8px; border-top: 1px solid var(--line); }
-.notes h4 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 18px 0 8px; }
+details[open] > summary::after { content: "−"; }
+details > p, details > ul { margin: 0; padding: 0 16px 14px; color: var(--muted); }
+details > ul { padding-left: 34px; }
+details > ul li + li { margin-top: 6px; }
+details > pre { margin: 0 16px 14px; font-size: 14px; line-height: 1.5; }
+.platform details { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; margin-bottom: -10px; }
+.platform summary { padding: 11px 0; }
+.platform details > ul { padding: 0 0 14px 18px; font-size: 15px; }
+.release time { color: var(--muted); font-weight: 400; font-size: 14px; margin-right: auto; }
+.notes { padding: 0 16px 6px; border-top: 1px solid var(--line); }
+.notes h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 18px 0 8px; }
 .notes ul { margin: 0; padding-left: 20px; }
-.notes li { margin-bottom: 4px; }
-.notes p { padding: 0; margin: 12px 0; }
-.notes p.more { margin: 16px 0 12px; }
-.button small { font-weight: 400; opacity: .8; }
-.os-note, .android-note { display: none; }
-html[data-os="windows"] .dl-linux, html[data-os="windows"] .dl-android, html[data-os="linux"] .dl-windows,
-html[data-os="linux"] .dl-android, html[data-os="android"] .dl-windows, html[data-os="android"] .dl-linux { display: none; }
-html[data-os="other"] .os-note, html[data-os="android"] .android-note { display: block; }
-html[data-os="linux"] .os-linux, html[data-os="android"] .os-android { order: -1; }
-.installs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0 0 32px; }
-.installs h3 { font-size: 20px; margin: 0 0 12px; }
-.installs ol.steps { margin-bottom: 12px; }
-.installs .req { margin: 0; color: var(--muted); font-size: 14px; }
-h3.more { font-size: 20px; margin: 32px 0 12px; }
-pre { margin: 0 18px 16px; padding: 12px 14px; overflow-x: auto; background: var(--control); border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; line-height: 1.5; }
-pre code { background: none; border: 0; padding: 0; font-size: inherit; }
-details p + pre { margin-top: -4px; }
-footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
-footer .links { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 12px; }
-footer a { color: var(--muted); }
-footer a:hover { color: var(--text); }
-@supports (color: color-mix(in srgb, red 50%, #0000)) {
-  .stats div, .card, details, .status, .shot img, .gallery img { background: color-mix(in srgb, var(--surface) var(--veil), #0000); }
-}
-#catalog .group { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 32px 0 14px; }
+.notes li { margin-bottom: 6px; }
+.notes p { margin: 12px 0; }
+.newer { padding: 10px 14px; border: 1px solid var(--warn); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+#catalog .group { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 28px 0 12px; }
 #catalog .group h3 { margin: 0; font-size: 20px; }
 #catalog .group a { font-size: 15px; }
-.cards.three, .cards.tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards.three, .cards.two { grid-template-columns: minmax(0, 1fr); }
+.cards.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .cards.tiles .body { padding: 12px 14px 14px; }
 #catalog .sample { margin: 0 0 8px; max-width: none; }
-@media (max-width: 760px) {
-  .cards.three, .cards.two { grid-template-columns: 1fr; }
-  .installs { grid-template-columns: 1fr; }
-  header.hero { padding: 24px 0 32px; }
-  .actions { gap: 8px; }
-  .actions .button { flex: 1 1 0; justify-content: center; padding: 0 12px; font-size: 14px; white-space: nowrap; }
-  .wide { display: none; }
-  .narrow { display: inline; }
-  .status { flex: 1 0 100%; justify-content: center; margin-left: 0; }
-  .stats { grid-template-columns: repeat(2, 1fr); margin-bottom: 56px; }
-  .grid, .gallery { grid-template-columns: 1fr; }
-  .shot { margin-bottom: 40px; }
-  .cards.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  section { margin-bottom: 56px; }
+@supports (color: color-mix(in srgb, red 50%, #0000)) {
+  .stats div, .card, .platform, .channels, details, .shot img, .gallery img { background: color-mix(in srgb, var(--surface) var(--veil), #0000); }
+  .platform details { background: none; }
+}
+@media (min-width: 560px) {
+  .hero .actions .button { flex: 0 1 auto; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) {
+  section { margin-bottom: 88px; }
+  h2 { font-size: 30px; }
+  .hero { padding: 36px 0 44px; }
+  .hero .lead { font-size: 19px; }
+  .shot { margin-bottom: 64px; }
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stats div { padding: 20px; }
+  .stats b { font-size: 26px; }
+  .gallery { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; margin: 0; padding: 0; overflow: visible; }
+  .platforms { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .platforms > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards.three, .cards.tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .platform, .card, .channels { padding: 20px; }
+}
+@media (min-width: 1000px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .platforms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .platforms > :last-child:nth-child(odd) { grid-column: auto; }
 }
 </style>
 </head>
@@ -187,141 +145,130 @@ footer a:hover { color: var(--text); }
 
 <main id="main">
 <header class="hero">
-  <h1>A lightweight, native Discord client for Windows and Linux</h1>
-  <p class="lead">MaiCord is written from scratch in C++ and draws its own interface on the GPU: Direct3D&nbsp;11 on Windows, OpenGL&nbsp;ES on Linux. No Electron, no browser engine, nothing to install: one small portable app that stays out of your way.</p>
+  <h1>A lightweight, native Discord client for Windows, Linux and Android</h1>
+  <p class="lead">MaiCord is written from scratch in C++ and draws its own interface on the GPU, without Electron or a browser engine. The program is about 6&nbsp;MB, and it uses no CPU while nothing on screen changes.</p>
   <div class="actions">
     {{downloads_hero}}
-    <a class="button secondary" href="https://github.com/maj113/MaiCord"><span><span class="wide">View source</span><span class="narrow">Source</span> on GitHub</span></a>
-    <p class="status"><a href="#changelog">v{{version}}</a><time datetime="{{release_date_iso}}">{{release_date_short}}</time><a class="ci" href="{{ci_url}}"><span class="dot {{ci_class}}"></span>Build {{ci_state}}</a></p>
+    <a class="button secondary" href="#download">All downloads</a>
   </div>
-  <p class="fine os-note">MaiCord runs on 64-bit Windows, on x86-64 Linux and on Android 13 or newer (arm64). Download the one you need.</p>
-  <p class="fine android-note">On a computer? The <a href="#install">Windows and Linux downloads</a> are below.</p>
-  <p class="fine">Free and open source (MPL-2.0) · Windows 10 and 11 (64-bit), Linux (x86-64) · Updates itself · <a href="#install">Install options</a> · <a href="https://github.com/maj113/MaiCord/releases">All releases</a></p>
+  <p class="fine os-note">MaiCord runs on 64-bit Windows, on x86-64 Linux and, as an experimental build, on Android 13 or later (arm64).</p>
+  <p class="fine android-note">The Android build is experimental: read <a href="#android">its notes</a> before you install. On a computer? The <a href="#download">Windows and Linux downloads</a> are below.</p>
+  <p class="fine">Version <a href="{{release_url}}" data-v data-release>{{version}}</a> · <time datetime="{{release_date_iso}}" data-date>{{release_date}}</time> · Free and open source (MPL-2.0) · Updates itself</p>
 </header>
 
-<figure class="shot"><picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/hero.avif 1440w, screenshots/hero@2x.avif 2880w" sizes="min(1120px, calc(100vw - 40px))"><img src="screenshots/hero-live.avif" data-rest="screenshots/hero.avif" width="1440" height="900" fetchpriority="high" decoding="async" alt="MaiCord in the Silk Waves theme on a September night, its violet ribbon drifting behind a busy #general channel. Channel tabs fill the title bar: #general is open beside three more channels and a media tab that plays a trailer, and the server's name sits by the window buttons. Juniper finishes typing and posts, reactions land and Ada replies with a code block. Mai sends a party GIF with /gif, then runs /release, and a bot answers with a release card and link buttons. Around the chat: the server list, a channel list led by the Server Hub and Channels &amp; Roles, and a member list with role gradients on names, name styles, activities and server tags."></picture></figure>
-
-<div class="stats">
-  {{downloads_stat}}
-  <div><b>{{disk_size}}</b><span>the program itself, one executable</span></div>
-  <div><b>~70 ms · ~0.8 s</b><span>to the first frame, Windows · Linux*</span></div>
-  <div><b>&lt;1%</b><span>CPU while nothing changes*</span></div>
-</div>
+<figure class="shot"><picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/hero.avif 1440w, screenshots/hero@2x.avif 2880w" sizes="(max-width: 1119px) calc(100vw - 40px), 1080px"><img src="screenshots/hero-live.avif" data-rest="screenshots/hero.avif" width="1440" height="900" fetchpriority="high" decoding="async" alt="MaiCord in the Silk Waves theme on a September night, its violet ribbon drifting behind a busy #general channel. Channel tabs fill the title bar: #general is open beside three more channels and a media tab that plays a trailer, and the server's name sits by the window buttons. Juniper finishes typing and posts, reactions land and Ada replies with a code block. Mai sends a party GIF with /gif, then runs /release, and a bot answers with a release card and link buttons. Around the chat: the server list, a channel list led by the Server Hub and Channels &amp; Roles, and a member list with role gradients on names, name styles, activities and server tags."></picture></figure>
 
 <section id="why">
-  <h2>Why another client?</h2>
-  <p>The official desktop app is a web page running in Electron, and it carries a whole browser with it. MaiCord renders on the GPU and only redraws when something on screen changes, so it starts quickly and sits idle at near-zero CPU. It is built in freestanding C++23 with no runtime dependencies beyond the system: the DLLs that ship with Windows, or on Linux the C library, OpenSSL, Wayland, EGL and your Mesa or NVIDIA driver. At the login screen the Windows client holds about 43&nbsp;MB of memory*; the Linux process is about 165&nbsp;MB resident, about 7&nbsp;MB of it MaiCord and the rest Mesa's driver*.</p>
-</section>
-
-<section id="screenshots">
-  <h2>Screenshots</h2>
-  <p>These are captures of the Windows build: every pixel is drawn by MaiCord's own Direct3D&nbsp;11 renderer, and the Linux build draws the same interface through OpenGL&nbsp;ES. The people, servers and messages are made up.</p>
-  <div class="gallery">
-    <figure><a href="screenshots/dark@2x.avif"><img src="screenshots/dark.avif" srcset="screenshots/dark.avif 1440w, screenshots/dark@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="The same channel in the dark theme: an image with reactions, a reply, a link preview and a role mention, names in their role gradients and name styles, server tags, and the member list."></a><figcaption>The dark theme.</figcaption></figure>
-    <figure><a href="screenshots/light@2x.avif"><img src="screenshots/light.avif" srcset="screenshots/light.avif 1440w, screenshots/light@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="The same channel in the light theme."></a><figcaption>The light theme.</figcaption></figure>
-    <figure><a href="screenshots/hub@2x.avif"><img src="screenshots/hub.avif" srcset="screenshots/hub.avif 1440w, screenshots/hub@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="The Server Hub page in place of the chat: the server's banner with its online, member and boost counts, a Most Game Time leaderboard with medals, play times and game icons, Popular Games with covers, and a text widget."></a><figcaption>The Server Hub.</figcaption></figure>
-    <figure><a href="screenshots/channels@2x.avif"><img src="screenshots/channels.avif" srcset="screenshots/channels.avif 1440w, screenshots/channels@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="Channels &amp; Roles on its Browse Channels tab: the server's categories, each with a Follow Category box over its channels, and a follow box and the last activity for each channel."></a><figcaption>Browse Channels in Channels &amp; Roles.</figcaption></figure>
-    <figure><a href="screenshots/commands@2x.avif"><img src="screenshots/commands.avif" srcset="screenshots/commands.avif 1440w, screenshots/commands@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="The slash command picker open above the composer: a rail of apps, then a bot's commands and the built-in ones with their descriptions."></a><figcaption>Slash commands from your apps and the built-in ones.</figcaption></figure>
-    <figure><a href="screenshots/bot@2x.avif"><img src="screenshots/bot.avif" srcset="screenshots/bot.avif 1440w, screenshots/bot@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="A bot's reply to /release in the Sunset theme, with a release card and link buttons under the command attribution."></a><figcaption>App replies with buttons, in the Sunset theme.</figcaption></figure>
-    <figure><a href="screenshots/profile@2x.avif"><img src="screenshots/profile.avif" srcset="screenshots/profile.avif 1440w, screenshots/profile@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="A profile popout over the channel, showing a banner, bio, server tag, role and a game activity card with artwork and elapsed time."></a><figcaption>Profiles with roles and rich presence.</figcaption></figure>
-    <figure><a href="screenshots/settings@2x.avif"><img src="screenshots/settings.avif" srcset="screenshots/settings.avif 1440w, screenshots/settings@2x.avif 2880w" sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), 452px" width="1440" height="900" loading="lazy" decoding="async" alt="The Appearance page of MaiCord's settings: theme and colour-theme choices, a Your themes row with a tile to browse themes, buttons to customize the theme and browse effects, and the version under the sidebar."></a><figcaption>Appearance settings.</figcaption></figure>
+  <h2>Measured numbers</h2>
+  <p>The official desktop app is a web page in a bundled browser. MaiCord draws its interface with Direct3D&nbsp;11 on Windows and OpenGL&nbsp;ES on Linux and Android, and draws a new frame only when something on screen changes. On Windows it uses only DLLs that ship with Windows; on Linux, the C library, OpenSSL, Wayland, EGL and GLES.</p>
+  <div class="stats">
+    <div><b data-file="{{windows_file}}"><span class="size">{{windows_size}}</span></b><span>Windows download, a portable zip</span></div>
+    <div><b>{{disk_size}}</b><span>the program itself, one executable</span></div>
+    <div><b>~0.1&nbsp;s</b><span>to the first frame on Windows*</span></div>
+    <div><b>0%</b><span>CPU while nothing changes*</span></div>
   </div>
+  <p class="fine">* Measured on one machine (Ryzen&nbsp;7 5800X, Radeon RX&nbsp;9070&nbsp;XT) with a Release build on a fresh profile at the signed-out screen: no CPU time over 20 seconds of idle on Windows, and none on Linux either (in WSL2 under headless sway), where the first frame takes about 0.6 to 0.9&nbsp;s. Other machines and drivers differ.</p>
 </section>
 
 <section id="features">
   <h2>Features</h2>
-  <p>MaiCord covers the Discord features you use every day, and more arrive with each release.</p>
+  <p>What MaiCord does on Windows and Linux. The experimental Android build has a touch layout for phones and tablets; <a href="#android">its notes</a> list what it does not have yet.</p>
   <div class="grid">
     <div class="card"><h3>Chat</h3><ul>
-      <li>Markdown, code highlighting and ANSI colors</li>
-      <li>Embeds, galleries, stickers and custom emoji</li>
+      <li>Markdown, highlighted code and ANSI colours</li>
+      <li>Embeds, link previews, stickers and custom emoji</li>
       <li>Replies, forwards, pins, reactions, threads, forums and polls</li>
-      <li>Slash commands, app buttons, select menus and modals</li>
-      <li>Voice messages, an emoji, GIF and sticker picker, and file drag and drop</li>
-      <li>Search filters, mentions inbox and a Ctrl+K quick switcher</li>
-      <li>Display name styles and role gradients, as in Discord</li>
+      <li>Slash commands, app buttons, menus and modals</li>
+      <li>Voice messages, and an emoji, GIF and sticker picker</li>
+      <li>Search filters, a mentions inbox and a Ctrl+K switcher</li>
+      <li>Tabs in the title bar for channels, DMs and media</li>
     </ul></div>
     <div class="card"><h3>Voice and video</h3><ul>
       <li>Voice channels with end-to-end encryption (DAVE)</li>
-      <li>Push-to-talk, per-user volume and voice user limits</li>
+      <li>Push-to-talk, per-user volume, soundboard and stages</li>
+      <li>Go Live: share a screen or a window with its sound</li>
+      <li>Watch streams and cameras, decoded on the GPU</li>
       <li>Join, leave and connection sounds</li>
-      <li>Soundboard and stage channels</li>
-      <li>Watch Go Live streams and cameras, decoded on the GPU</li>
-      <li>Go Live: share a screen or a window, with its sound</li>
     </ul></div>
     <div class="card"><h3>Servers</h3><ul>
-      <li>Roles, permissions, members, bans and audit log</li>
-      <li>Emoji, stickers, soundboard and invites</li>
-      <li>Scheduled events, and Channels &amp; Roles with Browse Channels</li>
-      <li>The Server Hub: banner, Most Game Time and Popular Games</li>
-      <li>Per-server profiles and privacy settings</li>
+      <li>Roles, permissions, members, bans and the audit log</li>
+      <li>Emoji, stickers, invites, AutoMod and webhooks</li>
+      <li>Events, per-server profiles, and Channels &amp; Roles</li>
+      <li>The Server Hub and the Server Guide</li>
+      <li>Folders, and Follow for announcement channels</li>
     </ul></div>
     <div class="card"><h3>Accounts</h3><ul>
-      <li>Two-factor sign-in: security keys (and Windows Hello), authenticator apps, SMS</li>
-      <li>QR code login</li>
+      <li>Two-factor sign-in: security keys, Windows Hello, authenticator apps, backup codes, SMS</li>
+      <li>QR code sign-in</li>
       <li>Up to five saved accounts with quick switching</li>
-      <li>Full profile editor with banners, decorations and effects</li>
+      <li>The profile editor: banner, decorations and effects</li>
     </ul></div>
-    <div class="card"><h3>Built for your desktop</h3><ul>
-      <li>Native notifications and tray icon, and a taskbar badge on Windows</li>
-      <li>Spellcheck: Windows text services, or Hunspell or Enchant on Linux</li>
+    <div class="card"><h3>System integration</h3><ul>
+      <li>Native notifications, a tray icon and an unread badge</li>
+      <li>Spellcheck and input methods</li>
       <li>Screen readers: UI Automation on Windows, AT-SPI on Linux</li>
+      <li>Streamer Mode and custom keybinds, mouse buttons too</li>
       <li>Signed automatic updates</li>
-      <li>A connection status in the title bar</li>
-      <li>The window opens where you closed it</li>
     </ul></div>
-    <div class="card"><h3>Make it yours</h3><ul>
-      <li>Themes for colors, type, spacing and animated backgrounds</li>
-      <li>Dark, light and AMOLED bases</li>
-      <li>Native plugins with a stable C API</li>
-      <li>Plugin permissions you approve</li>
+    <div class="card"><h3>Themes, effects and plugins</h3><ul>
+      <li>Light, dark and AMOLED bases, gradient themes and a theme editor</li>
+      <li>Themes that follow the time of day</li>
+      <li>Animated GPU backgrounds behind the whole window</li>
+      <li>Native plugins with permissions you approve</li>
     </ul></div>
+  </div>
+</section>
+
+<section id="screenshots">
+  <h2>Screenshots</h2>
+  <p>Captures of the Windows build, with made-up people, servers and messages. Linux draws the same interface through OpenGL&nbsp;ES.</p>
+  <div class="gallery" role="region" aria-label="Screenshots" tabindex="0">
+    <figure><a href="screenshots/dark@2x.avif"><img src="screenshots/dark.avif" srcset="screenshots/dark.avif 1440w, screenshots/dark@2x.avif 2880w" sizes="(max-width: 699px) 86vw, (max-width: 1119px) calc(50vw - 28px), 532px" width="1440" height="900" loading="lazy" decoding="async" alt="The same channel in the dark theme: an image with reactions, a reply, a link preview and a role mention, names in their role gradients and name styles, server tags, and the member list."></a><figcaption>The dark theme.</figcaption></figure>
+    <figure><a href="screenshots/light@2x.avif"><img src="screenshots/light.avif" srcset="screenshots/light.avif 1440w, screenshots/light@2x.avif 2880w" sizes="(max-width: 699px) 86vw, (max-width: 1119px) calc(50vw - 28px), 532px" width="1440" height="900" loading="lazy" decoding="async" alt="The same channel in the light theme."></a><figcaption>The light theme.</figcaption></figure>
+    <figure><a href="screenshots/hub@2x.avif"><img src="screenshots/hub.avif" srcset="screenshots/hub.avif 1440w, screenshots/hub@2x.avif 2880w" sizes="(max-width: 699px) 86vw, (max-width: 1119px) calc(50vw - 28px), 532px" width="1440" height="900" loading="lazy" decoding="async" alt="The Server Hub page in place of the chat: the server's banner with its online, member and boost counts, a Most Game Time leaderboard with medals, play times and game icons, Popular Games with covers, and a text widget."></a><figcaption>The Server Hub.</figcaption></figure>
+    <figure><a href="screenshots/channels@2x.avif"><img src="screenshots/channels.avif" srcset="screenshots/channels.avif 1440w, screenshots/channels@2x.avif 2880w" sizes="(max-width: 699px) 86vw, (max-width: 1119px) calc(50vw - 28px), 532px" width="1440" height="900" loading="lazy" decoding="async" alt="Channels &amp; Roles on its Browse Channels tab: the server's categories, each with a Follow Category box over its channels, and a follow box and the last activity for each channel."></a><figcaption>Browse Channels in Channels &amp; Roles.</figcaption></figure>
+    <figure><a href="screenshots/commands@2x.avif"><img src="screenshots/commands.avif" srcset="screenshots/commands.avif 1440w, screenshots/commands@2x.avif 2880w" sizes="(max-width: 699px) 86vw, (max-width: 1119px) calc(50vw - 28px), 532px" width="1440" height="900" loading="lazy" decoding="async" alt="The slash command picker open above the composer: a rail of apps, then a bot's commands and the built-in ones with their descriptions."></a><figcaption>Slash commands from your apps and the built-in ones.</figcaption></figure>
+    <figure><a href="screenshots/bot@2x.avif"><img src="screenshots/bot.avif" srcset="screenshots/bot.avif 1440w, screenshots/bot@2x.avif 2880w" sizes="(max-width: 699px) 86vw, (max-width: 1119px) calc(50vw - 28px), 532px" width="1440" height="900" loading="lazy" decoding="async" alt="A bot's reply to /release in the Sunset theme, with a release card and link buttons under the command attribution."></a><figcaption>App replies with buttons, in the Sunset theme.</figcaption></figure>
+    <figure><a href="screenshots/profile@2x.avif"><img src="screenshots/profile.avif" srcset="screenshots/profile.avif 1440w, screenshots/profile@2x.avif 2880w" sizes="(max-width: 699px) 86vw, (max-width: 1119px) calc(50vw - 28px), 532px" width="1440" height="900" loading="lazy" decoding="async" alt="A profile popout over the channel, showing a banner, bio, server tag, role and a game activity card with artwork and elapsed time."></a><figcaption>Profiles with roles and activities.</figcaption></figure>
+    <figure><a href="screenshots/settings@2x.avif"><img src="screenshots/settings.avif" srcset="screenshots/settings.avif 1440w, screenshots/settings@2x.avif 2880w" sizes="(max-width: 699px) 86vw, (max-width: 1119px) calc(50vw - 28px), 532px" width="1440" height="900" loading="lazy" decoding="async" alt="The Appearance page of MaiCord's settings: theme and colour-theme choices, a Your themes row with a tile to browse themes, buttons to customize the theme and browse effects, and the version under the sidebar."></a><figcaption>Appearance settings.</figcaption></figure>
   </div>
 </section>
 
 {{catalog_home}}
 
-<section id="install">
-  <h2>Install</h2>
-  {{downloads_install}}
+<section id="download">
+  <h2>Download</h2>
+  <p>MaiCord <span data-v>{{version}}</span>, released <time datetime="{{release_date_iso}}" data-date>{{release_date}}</time>. Once installed it updates itself, and it checks every update against a signature built into MaiCord first.</p>
+  {{downloads_section}}
+  <div class="channels">
+    <h3>Stable and preview</h3>
+    <p><b>Stable</b> gets the tested releases on this page, and a download from here starts on it.</p>
+    <p><b>Preview</b> gets a build of each change to MaiCord that passes its tests, ahead of stable and with more faults to expect: choose it in Settings&nbsp;&gt; Updates.<span hidden> Its latest build is <span data-preview></span>.</span></p>
+  </div>
+  <p class="fine">Every file of the release with its SHA-256: <a href="{{release_url}}" data-release>the release page</a> · <a href="https://github.com/maj113/MaiCord/releases">all releases</a> · <a href="https://github.com/maj113/MaiCord#building-from-source">build from source</a></p>
 </section>
 
 <section id="changelog">
-  <h2>Changelog</h2>
-  <p>MaiCord updates itself, or through your package manager when you installed it from one, and every update it downloads is checked against a signature built into the client before it installs.</p>
-{{changelog}}
+  <h2>What's new</h2>
+  <p class="newer" data-newer hidden>MaiCord <span data-v>{{version}}</span> is out: <a href="{{release_url}}" data-release>read its release notes on GitHub</a>. The notes below are of {{version}}.</p>
+  <details class="release"><summary><span>MaiCord {{version}}</span><time datetime="{{release_date_iso}}">{{release_date}}</time></summary><div class="notes">{{release_notes}}</div></details>
+  <p class="fine">Earlier releases: {{earlier_releases}} · <a href="https://github.com/maj113/MaiCord/releases">all of them</a></p>
 </section>
 
 <section id="faq">
   <h2>FAQ</h2>
   <details><summary>Is MaiCord free?</summary><p>Yes. MaiCord is free and open source under the Mozilla Public License 2.0, and you can build it yourself from the <a href="https://github.com/maj113/MaiCord">source on GitHub</a>.</p></details>
-  <details><summary>Is it an official Discord app?</summary><p>No. MaiCord is an unofficial third-party client, not affiliated with or endorsed by Discord Inc. Using third-party clients may violate <a href="https://discord.com/terms">Discord's Terms of Service</a> and could put your account at risk. Use it at your own discretion.</p></details>
-  <details><summary>Where are my sign-ins stored?</summary><p>On your computer only. On Windows they are in <code>%LOCALAPPDATA%\MaiCord</code>, encrypted with Windows Data Protection so they can be read only by your Windows account. On Linux they are in <code>~/.local/share/maicord</code> (<code>$XDG_DATA_HOME/maicord</code>), encrypted with a key that your desktop's Secret Service keyring holds, or a private key file when there is no keyring.</p></details>
-  <details><summary>How do updates work?</summary><p>On Windows, MaiCord checks GitHub for new releases and verifies each update against a signature built into the client before installing it. On Linux, the one-line installer and tarball installs do the same, the glibc AppImage updates from Settings &gt; Updates the same way (the musl AppImage through AppImageUpdate), and the apt, dnf and pacman packages update through your package manager.</p></details>
-  <details><summary>Can I share my screen or camera?</summary><p>Your screen, yes: Go Live shares a screen or a window, with its sound, encoded on your GPU and end-to-end encrypted. Sending camera video is not there yet; you can see others' cameras.</p></details>
-  <details><summary>Does it run on macOS or on a phone?</summary><p>No. MaiCord runs on Windows 10 and 11 and on Linux, and uses each system's own APIs directly: Direct3D 11 on Windows, and on Linux Wayland and OpenGL ES.</p></details>
-  <details><summary>Does it run on X11?</summary><p>Not yet. The Linux build needs a Wayland session; X11 support is not there yet.</p></details>
+  <details><summary>Is it an official Discord app?</summary><p>No. MaiCord is not made, endorsed or supported by Discord Inc. Discord's <a href="https://discord.com/terms">Terms of Service</a> forbid unauthorized software that modifies its services, and Discord has not authorized MaiCord: using it may violate those terms and could put your account at risk. If your account matters to you, weigh that first.</p></details>
+  <details><summary>Where are my sign-ins stored?</summary><p>On your device only, and MaiCord sends your token only to Discord. On Windows they are in <code>%LOCALAPPDATA%\MaiCord</code>, encrypted with Windows Data Protection for your Windows account. On Linux they are in <code>~/.local/share/maicord</code>, encrypted with a key that your desktop's Secret Service keyring holds, or a private key file when there is no keyring. On Android they are encrypted with a key that the Android Keystore holds and that never leaves the phone.</p></details>
+  <details><summary>How do updates work?</summary><p>MaiCord checks every update against a signature built into it before it installs anything. On Windows, from the Linux installer, the tarball or the glibc AppImage, and from the Android APK, it updates itself from Settings&nbsp;&gt; Updates. The apt, dnf and pacman packages update through your package manager, and the musl AppImage through AppImageUpdate.</p></details>
+  <details><summary>Can I share my screen or camera?</summary><p>Your screen, yes: Go Live shares a screen or a window with its sound, encoded on your GPU and end-to-end encrypted. Your camera works in calls on Android; on Windows and Linux you can watch others' cameras, but not send your own yet.</p></details>
+  <details><summary>Does it run on macOS, an iPhone or X11?</summary><p>No. MaiCord runs on Windows 10 and 11, on Linux in a Wayland session (there is no X11 backend yet), and on Android 13 or later as an experimental build. There is no macOS or iOS build.</p></details>
 </section>
 </main>
 </div>
 
-<footer>
-  <div class="wrap">
-    <div class="links">
-      <a href="https://github.com/maj113/MaiCord">Source</a>
-      <a href="https://github.com/maj113/MaiCord-plugins">Catalog on GitHub</a>
-      <a href="plugins/develop/">Plugin guide</a>
-      <a href="effects/develop/">Effect guide</a>
-      <a href="https://github.com/maj113/MaiCord/releases">Releases</a>
-      <a href="https://github.com/maj113/MaiCord/issues">Issues</a>
-      <a href="https://github.com/maj113/MaiCord/blob/master/LICENSE">License</a>
-      <a href="https://github.com/maj113/MaiCord/blob/master/SECURITY.md">Security</a>
-    </div>
-    <p>* Measured on the developer's machine; your numbers will differ. Windows: medians of five launches of the release build to the first present, with about 43&nbsp;MB of working set at the login screen, and under 1% CPU in a 0.4 second idle window. Linux: the first frame took 0.83 seconds with Mesa's software renderer (llvmpipe, no GPU) on headless sway, idle CPU there was 0 to 0.4%, and the 165&nbsp;MB resident are mostly that renderer. MaiCord is not affiliated with Discord Inc. Discord is a trademark of Discord Inc.</p>
-  </div>
-</footer>
+{{footer}}
 <script>
-{{site_js}}
-</script>
+{{site_js}}{{live_js}}</script>
 </body>
 </html>

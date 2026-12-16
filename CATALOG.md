@@ -38,7 +38,7 @@ verifies the P-256 signature (`p256.py`, standard library only) over
 (`--catalog-key` or `MAICORD_CATALOG_KEY`: the uncompressed point MaiCord
 compiles in) or the next one (`--catalog-next-key` or `MAICORD_CATALOG_NEXT_KEY`,
 optional): either verifies, as in the client. A bad signature, an expired index or a missing key fails the
-build, so the hourly deploy keeps the previous site. The details and preview
+build, so the scheduled deploy keeps the previous site. The details and preview
 files the index names are fetched from `details/<sha256>.md` and
 `previews/<sha256>.png` next to the index and checked against the SHA-256 and
 size it lists. The packages under `files/` are not needed to build the pages.
@@ -202,7 +202,7 @@ index `default`. At most 16 numeric or toggle knobs, 4 colours and 8 choices.
 - `catalog.py`: loads, verifies and checks the catalog.
 - `catalog_pages.py` and `catalog-assets/`: the page renderer, its CSS (`page.css`
   with the shared `chrome.css` and `cards.css`) and its scripts (`site.js` is shared
-  with the home page).
+  with the home page; `live.js` runs on the home page only).
 - `images.py`: the AVIF variants. `card.py`: the link preview cards.
 - `guide.py`, `guides/` and `sync_guides.py`: the developer guides.
 - `check_site.py`: the link, image and sitemap check that ends every build.

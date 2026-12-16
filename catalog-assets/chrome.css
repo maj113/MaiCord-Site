@@ -1,7 +1,42 @@
-/* The frame every page shares, the home page included: control colours, focus rings, the skip link, the top
-   navigation, the theme picker, the dropdown popup and the backdrop. build.py and catalog_pages.py place it where
-   page.css or index.html say. */
+/* The frame every page shares, the home page included: the base type, buttons and code, control colours, focus rings,
+   the skip link, the top navigation, the theme picker, the dropdown popup, the backdrop and the footer. build.py and
+   catalog_pages.py place it where page.css or index.html say. */
+@property --g1 { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --g2 { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --g3 { syntax: "<color>"; inherits: true; initial-value: #0000; }
+:root {
+  --ok: #23a55a; --warn: #e0a526; --bad: #f25252;
+  --radius: 8px; --radius-lg: 12px;
+  transition: --g1 .8s, --g2 .8s, --g3 .8s;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+}
 [hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; font-size: 16px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.lead { font-size: 18px; color: var(--muted); max-width: 40em; margin: 0 0 24px; }
+.fine { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: var(--radius); border: 0; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
+.button:hover { text-decoration: none; }
+.button small { font-weight: 400; opacity: .85; }
+.primary { background: var(--accent); color: var(--on-accent); }
+.primary:hover { background: var(--accent-hover); }
+.primary:active { background: var(--accent-active); }
+.secondary { background: var(--control); color: var(--text); border: 1px solid var(--control-line); }
+.secondary:hover { background: var(--control-hover); border-color: var(--control-line-hover); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+code { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-size: 0.9em; background: var(--control); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+pre { background: var(--control); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; overflow-x: auto; }
+pre code { border: 0; padding: 0; background: none; overflow-wrap: normal; }
+footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+footer .links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-bottom: 12px; }
+footer .links a { padding: 6px 0; }
+footer a { color: var(--muted); }
+footer a:hover { color: var(--text); }
+footer p { margin: 0 0 8px; max-width: 60em; }
 /* Controls take their colours from the active theme: the theme's own surface tokens, tinted toward its accent the
    way the client tints its buttons, hovers and selected rows. Without color-mix they fall back to the plain tokens. */
 :root {
@@ -96,5 +131,6 @@ nav.top a[aria-current] { text-decoration: underline; text-decoration-color: var
   nav.top a.hide { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .dd-chevron { transition: none; }
 }
