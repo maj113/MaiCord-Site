@@ -1,11 +1,12 @@
 name: Deploy
 
-# Builds the site with live release and CI data from maj113/MaiCord
-# (build.py), draws the link preview cards (card.py) and publishes everything
-# to GitHub Pages. The hourly run picks up new releases (their Windows and
-# Linux files, whose names and sizes build.py reads from the release; the Linux
-# package repositories on maj113.github.io/MaiCord/repo/ the same way) and CI
-# results, and deploys only when the page changed. The custom domain
+# Builds the site with the latest release of maj113/MaiCord (build.py), draws
+# the link preview cards (card.py) and publishes everything to GitHub Pages.
+# A new release needs no run: the home page's script (live.js) reads MaiCord's
+# update manifests in the browser and fills in a newer release's version,
+# links and sizes. The daily run bakes the new release into the page (its
+# release notes, and the fallback without the script) and picks up a new
+# catalog index, and deploys only when a page changed. The custom domain
 # (maicord.com) is set in Settings > Pages, not by a CNAME file.
 #
 # The plugin, theme and effect pages are built from the signed catalog that
@@ -22,7 +23,7 @@ on:
   push:
     branches: [master]
   schedule:
-    - cron: "41 * * * *"
+    - cron: "41 4 * * *"
   workflow_dispatch:
     inputs:
       catalog:

@@ -103,10 +103,17 @@ code, `code`, bold, italic, https links) and nothing else. `GUIDES` in
 `catalog_pages.py` names the section ids the "jump to" chips link to; the build
 fails if a guide drops one of them.
 
-`.github/workflows/pages.yml` builds and deploys on every push to `master` and
-checks hourly for new releases or CI results, deploying only when the page
-changed (Settings > Pages > Source: GitHub Actions). The custom domain is set
-in Settings > Pages.
+## Deploys
+
+`.github/workflows/pages.yml` builds and deploys on every push to `master`,
+on a manual run (Actions > Deploy > Run workflow, which can also pick the
+catalog source and build without deploying), and once a day at 04:41 UTC
+(Settings > Pages > Source: GitHub Actions). The daily run bakes a new release
+into the page (its release notes, and the fallback without scripts) and picks
+up a new catalog index; it deploys only when the home page or a catalog listing
+changed. A release needs no deploy: `live.js` shows it at once. For a new
+catalog item to appear before the next daily run, run the workflow by hand.
+The custom domain is set in Settings > Pages.
 
 The update channels the client polls are served separately, from the MaiCord
 repository's own Pages site at `maj113.github.io/MaiCord/`, and are not part
