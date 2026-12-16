@@ -230,6 +230,8 @@ def build(out, catalog_data, releases=None, repositories="probe"):
         with open(page, encoding="utf-8") as f:
             text = f.read()
         text = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], text)
+        text = re.sub(r"<style>(.*?)</style>", lambda m: f"<style>\n{catalog_pages.compact_css(m[1])}\n</style>", text,
+                      flags=re.S)
         with open(page, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
     for line in catalog.warnings:

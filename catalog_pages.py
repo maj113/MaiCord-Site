@@ -9,6 +9,7 @@ import datetime
 import html
 import json
 import os
+import re
 
 import card as social
 import catalog
@@ -109,6 +110,13 @@ esc = html.escape
 def asset(name):
     with open(os.path.join(ASSETS, name), encoding="utf-8") as f:
         return f.read()
+
+
+def compact_css(text):
+    """The stylesheet without its comments and the whitespace it doesn't need, for inlining: about a fifth smaller.
+    The sources keep no strings with braces, semicolons or ": " in them, so plain text substitution is safe."""
+    text = re.sub(r"\s+", " ", re.sub(r"/\*.*?\*/", "", text, flags=re.S))
+    return re.sub(r" ?([{};,>]) ?|(:) ", r"\1\2", text).strip()
 
 
 def date_text(stamp):
@@ -230,8 +238,8 @@ class Site:
     def __init__(self, catalog, theme_css):
         self.catalog, self.live = catalog, catalog["live"]
         self.chrome_css, self.cards_css = asset("chrome.css"), asset("cards.css")
-        self.css = (asset("page.css").replace("/*THEME*/", theme_css).replace("/*CHROME*/", self.chrome_css)
-                    .replace("/*CARDS*/", self.cards_css))
+        self.css = compact_css(asset("page.css").replace("/*THEME*/", theme_css).replace("/*CHROME*/", self.chrome_css)
+                               .replace("/*CARDS*/", self.cards_css)) + "\n"
         self.site_js = asset("site.js")
         self.items = {kind: sorted((i for i in catalog["items"] if i["kind"] == kind), key=lambda i: i["name"].casefold())
                       for kind in KINDS}
